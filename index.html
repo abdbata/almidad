@@ -421,7 +421,7 @@
     <h3>Word roots, word forms, grammar (التحليل الصرفي), Quran text by word</h3>
     <p>Quranic Arabic Corpus, University of Leeds (Kais Dukes): <a href="https://corpus.quran.com" target="_blank" rel="noopener">corpus.quran.com</a>, via <a href="https://github.com/mustafa0x/quran-morphology" target="_blank" rel="noopener">mustafa0x/quran-morphology</a>.</p>
     <h3>Arabic root meanings</h3>
-    <p>المعجم القريب لكلمات ومصطلحات القرآن الكريم (1,594 roots; shown first; from the copy of the book supplied by the app’s owner).</p>
+    <p>المعجم القريب لكلمات ومصطلحات القرآن الكريم — تأليف الدكتور محمد حسان مصطفى حجار (1,594 roots; shown first; from the copy of the book supplied by the app’s owner).</p>
     <p>المفردات في غريب القرآن — الراغب الأصفهاني (1,535 roots; al-Dawudi’s edition, entry boundaries from Kilani’s; OpenITI <a href="https://github.com/OpenITI/0525AH/tree/master/data/0502RaghibIsbahani/0502RaghibIsbahani.Mufradat" target="_blank" rel="noopener">0502RaghibIsbahani.Mufradat</a>). مختار الصحاح — الرازي for 114 more roots (OpenITI <a href="https://github.com/OpenITI/0675AH/tree/master/data/0666IbnAbiBakrZaynDinRazi/0666IbnAbiBakrZaynDinRazi.MukhtarSihah" target="_blank" rel="noopener">MukhtarSihah</a>). None for أنم and خنزر (English only).</p>
     <h3>Concordance (مواضع ورود الجذر)</h3>
     <p>Arranged like Abd al-Baqi’s <i>al-Mu‘jam al-Mufahras</i>; generated from the Quranic Arabic Corpus, not copied from the book.</p>
@@ -773,7 +773,7 @@
     const [s, a] = key.split(":");
     $("wAr").textContent = isWord ? words[ci] : "۝" + toAr(a);
     panelCtx = { key, ci: isWord ? ci : -1, word: isWord ? words[ci] : "" };
-    $("wTools").hidden = !isWord; $("wEdit").hidden = !canEdit();
+    $("wTools").hidden = !isWord; $("wEdit").hidden = $("wDoc").hidden = $("wPdf").hidden = !canEdit();   // editing and downloads: editors only
     $("wTr").textContent = isWord ? "…" : ""; $("wEn").textContent = "";
     $("wPlay").disabled = true;
     if (isWord) wordInfo(key, ci, v);
@@ -994,6 +994,8 @@
     return byRoot;
   }
   const QARIB_TITLE = "المعجم القريب لكلمات ومصطلحات القرآن الكريم";
+  const QARIB_AUTHOR = "الدكتور محمد حسان مصطفى حجار";
+  const QARIB_SRC = `${QARIB_TITLE} — تأليف ${QARIB_AUTHOR}`;
   const SRC_NAME = src => src === "m" ? "مختار الصحاح — الرازي" : "المفردات في غريب القرآن — الراغب الأصفهاني";
   // ---- «المعجم القريب»: the book in its own order, and the user's edits of its entries
   // edits are kept in this browser per book entry: { id: { text, t, hist: [{ text, t }] } };
@@ -1174,6 +1176,7 @@
     finally { syncStatusUI(); }
   }
   function syncStatusUI() {
+    $("sBookDoc").hidden = $("sBookPdf").hidden = !canEdit();     // downloading the book: editors only
     const el2 = $("syStatus"); if (!el2) return;
     const c = syncCfg(), v = loadServer(), n = pendingCount();
     $("syState").textContent = c.url ? (c.pw ? "· محرر" : "· قراءة فقط") : "· متوقفة";
@@ -1219,7 +1222,7 @@
     }
     $("rCount").textContent = `· ${toAr(count)} موضعًا`;
     $("rQarib").textContent = qb || "";
-    $("rQaribSrc").textContent = qb ? QARIB_TITLE : "";
+    $("rQaribSrc").textContent = qb ? QARIB_SRC : "";
     $("rArMeaning").textContent = ar || "";
     $("rArSrc").textContent = ar ? SRC_NAME(src) : "";
     $("rEn").textContent = en || "";
@@ -1323,7 +1326,7 @@
         box.appendChild(el("div", "root-ar", [...r[0]].join(" ")));
         const M = meaningsOf(no);
         if (M.edited) box.appendChild(el("div", "edited-mark", `✎ نص معدّل · آخر تعديل: ${showDate(M.t)}`));
-        if (M.qb) { box.appendChild(el("div", "root-ar-meaning qarib open", M.qb)); box.appendChild(el("div", "root-src", QARIB_TITLE)); }
+        if (M.qb) { box.appendChild(el("div", "root-ar-meaning qarib open", M.qb)); box.appendChild(el("div", "root-src", QARIB_SRC)); }
         if (M.ar) box.appendChild(el("div", "root-ar-meaning", M.ar));
         renderConcordance(box, no, -1, null, -1);
         out.appendChild(box);
@@ -1505,6 +1508,7 @@ ${forWord ? `<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zo
 ${forWord ? "@page { size: 21cm 29.7cm; margin: 2cm; }" : "@page { size: A4; margin: 15mm; }"}
 body { direction: rtl; font-family: ${AR}; font-size: 15pt; line-height: 1.75; color: #1b1b1b; background: #fff; margin: 0 auto; max-width: 860px; padding: ${forWord ? "0" : "0 18px 60px"}; }
 h1 { font-size: 24pt; color: #0d5c46; text-align: center; margin: 18px 0 6px; }
+.author { text-align: center; font-size: 16pt; font-weight: bold; color: #333; margin: 0 0 8px; }
 h2 { font-size: 19pt; color: #fff; background: #0d5c46; padding: 2px 14px; border-radius: 6px; margin: 26px 0 10px; }
 .meta { text-align: center; color: #666; font-size: 11.5pt; margin-bottom: 10px; }
 .ent { padding: 6px 4px; border-bottom: 1px solid #eee; scroll-margin-top: 130px; }
@@ -1532,10 +1536,10 @@ h2 { font-size: 19pt; color: #fff; background: #0d5c46; padding: 2px 14px; borde
 @media print { .tools, .eb, .ctl, .ref { display: none !important; } body { padding: 0; max-width: none; } h2 { break-after: avoid; background: none; color: #0d5c46; border-bottom: 2px solid #0d5c46; } .ent { break-inside: avoid; } .ent.here { background: none; } }
 </style></head><body>`;
     const letters = X.order.filter(x => x.letter).map(x => x.letter);
-    if (!forWord) h += `<div class="tools"><div class="row"><button class="main" id="tPrint">⬇ PDF / طباعة</button><button id="tWord">⬇ Word</button><input id="tFind" type="search" placeholder="ابحث عن جذر أو كلمة…"></div>
+    if (!forWord) h += `<div class="tools"><div class="row">${canEdit() ? `<button class="main" id="tPrint">⬇ PDF / طباعة</button><button id="tWord">⬇ Word</button>` : ""}<input id="tFind" type="search" placeholder="ابحث عن جذر أو كلمة…"></div>
 <div class="letters">${letters.map((l, k) => `<a href="#L${k}">${esc(l)}</a>`).join("")}</div>
-<div class="hint">${canEdit() ? "اضغط ✎ بجانب أي مادة لتعديلها ثم «حفظ». " : ""}للحفظ PDF اختر «حفظ بتنسيق PDF» في نافذة الطباعة.</div>${syncOn() ? `<div class="hint" id="tSync">${esc(bookSyncLine())}</div>` : ""}</div>`;
-    h += `<h1>${QARIB_TITLE}</h1><div class="meta">تاريخ هذا الملف: ${showDate(Date.now())} · آخر تعديل: <span id="tLast">${t ? showDate(t) : "النص الأصلي (بدون تعديل)"}</span>${nEdited ? ` · المواد المعدّلة: <span id="tN">${toAr(nEdited)}</span>` : ""}${data().QBV ? ` · النسخة المدمجة في التطبيق: ${esc(data().QBV)}` : ""}</div>`;
+${canEdit() ? `<div class="hint">اضغط ✎ بجانب أي مادة لتعديلها ثم «حفظ». للحفظ PDF اختر «حفظ بتنسيق PDF» في نافذة الطباعة.</div>` : ""}${syncOn() ? `<div class="hint" id="tSync">${esc(bookSyncLine())}</div>` : ""}</div>`;
+    h += `<h1>${QARIB_TITLE}</h1><div class="author">تأليف: ${QARIB_AUTHOR}</div><div class="meta">تاريخ هذا الملف: ${showDate(Date.now())} · آخر تعديل: <span id="tLast">${t ? showDate(t) : "النص الأصلي (بدون تعديل)"}</span>${nEdited ? ` · المواد المعدّلة: <span id="tN">${toAr(nEdited)}</span>` : ""}${data().QBV ? ` · النسخة المدمجة في التطبيق: ${esc(data().QBV)}` : ""}</div>`;
     let k = 0;
     const entHtml = st => `<div class="ent" id="E-${esc(st.id)}" data-id="${esc(st.id)}"><span class="hd">${esc(st.head)}</span>: <span class="tx">${para(st.text)}</span>${st.edited ? `<span class="mk">(معدّل ${showDate(st.t)})</span>` : ""}${forWord || !canEdit() ? "" : `<button class="eb">✎ تعديل</button>`}</div>`;
     for (const x of X.order) {
@@ -1583,6 +1587,7 @@ h2 { font-size: 19pt; color: #fff; background: #0d5c46; padding: 2px 14px; borde
     doc.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
   }
   function downloadBook(doc) {
+    if (!canEdit()) { alert("تنزيل المعجم متاح للمحررين فقط."); return; }
     const html = wordify(bookHtml(true).replace("</style>", WORD_CSS + "</style>"));
     saveBlob(doc || document, new Blob(["﻿" + html], { type: "application/msword" }), bookFileName() + ".doc");
   }
@@ -1590,8 +1595,8 @@ h2 { font-size: 19pt; color: #fff; background: #0d5c46; padding: 2px 14px; borde
   function wireBook(win, print, focusRoot) {
     const doc = win.document, $$ = id => doc.getElementById(id);
     const norm = x => x.replace(/[ً-ٰٟـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
-    $$("tPrint").onclick = () => win.print();
-    $$("tWord").onclick = () => downloadBook(doc);
+    if ($$("tPrint")) $$("tPrint").onclick = () => win.print();           // only editors get these buttons
+    if ($$("tWord")) $$("tWord").onclick = () => downloadBook(doc);
     $$("tFind").oninput = e => {
       const q = norm(e.target.value.trim());
       let cur = null, any = false;
@@ -1656,6 +1661,7 @@ h2 { font-size: 19pt; color: #fff; background: #0d5c46; padding: 2px 14px; borde
     }
   }
   async function openBook(print, focusRoot) {
+    if (print && !canEdit()) print = false;            // printing / PDF: editors only
     const win = window.open("", "_blank");          // opened right away so pop-up blockers allow it
     if (!win) { alert("اسمح بالنوافذ المنبثقة لهذه الصفحة لفتح المعجم في صفحة جديدة."); return; }
     if (syncOn()) {                                  // fetch the latest version first (but never wait long)
