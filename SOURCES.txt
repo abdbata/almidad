@@ -1,0 +1,105 @@
+QURAN READER - DATA SOURCES
+===========================
+
+1. Quran text, page layout (604-page Madani mushaf), word meanings,
+   transliteration and word audio - loaded live in the app
+   Quran.com API (Quran Foundation)
+   - https://api.qurancdn.com/api/qdc      (main)
+   - https://api.quran.com/api/v4          (backup)
+   - https://audio.qurancdn.com/           (word audio)
+
+2. Verse translation
+   Saheeh International (English), translation id 20 in the Quran.com API.
+
+3. Word roots, dictionary forms and the Quran text word by word
+   (built into index.html)
+   Quranic Arabic Corpus, University of Leeds (Kais Dukes)
+   - https://corpus.quran.com
+   File used: quran-morphology.txt from
+   - https://github.com/mustafa0x/quran-morphology
+
+4. Arabic root meanings - built into index.html (1,649 of 1,651 roots)
+   a) المعجم القريب لكلمات ومصطلحات القرآن الكريم - 1,594 roots, shown first.
+      From the Word copy of the book supplied by the app's owner; built-in
+      version: the owner's edited copy of 2026-11-08 06-24 (123 entries
+      revised, 1 added). Later edits come from the shared copy, if set up. Each entry
+      was matched to its Quranic root; where the book spells a root
+      differently (e.g. رضي for رضو) the match was checked by hand.
+   b) المفردات في غريب القرآن - الراغب الأصفهاني (d. 502 AH) - 1,535 roots
+      Text: edition of Safwan Adnan al-Dawudi (OpenITI Shamela0023636).
+      Entry boundaries checked against the edition of Muhammad Sayyid
+      Kilani (OpenITI JK001150); letters missing in the scan filled in from it.
+      https://github.com/OpenITI/0525AH/tree/master/data/0502RaghibIsbahani/0502RaghibIsbahani.Mufradat
+   c) مختار الصحاح - محمد بن أبي بكر الرازي (d. 666 AH) - 114 roots that
+      al-Raghib does not cover. Edition of Yusuf al-Shaykh Muhammad
+      (OpenITI Shamela0023193).
+      https://github.com/OpenITI/0675AH/tree/master/data/0666IbnAbiBakrZaynDinRazi/0666IbnAbiBakrZaynDinRazi.MukhtarSihah
+   d) No entry in (b) or (c): أنم (الأنام, 55:10) and خنزر - English meaning only.
+
+5. Concordance (مواضع ورود الجذر في القرآن)
+   Arranged the way Muhammad Fu'ad Abd al-Baqi's "al-Mu'jam al-Mufahras
+   li-Alfaz al-Qur'an al-Karim" is arranged: by root, then by word,
+   verbs (past, present, imperative) before nouns, each in mushaf order,
+   with a phrase from the ayah and the surah name and ayah number.
+   The list itself is generated from the Quranic Arabic Corpus (item 3).
+   It is NOT copied from Abd al-Baqi's book, which exists only as scans.
+
+6. English root meanings - built into index.html (all 1,651 roots)
+   Summaries of Lane's Arabic-English Lexicon (E. W. Lane, 1863-1893)
+   Data: app/data/roots_index.json from the quran-bil-quran project
+   (MIT licence) - https://github.com/R3GENESI5/quran-bil-quran
+   Surah names: app/data/surah_list.json from the same project.
+
+7. Verse page numbers and word-numbering check
+   quran-qcf4 npm package, verses.json
+   - https://www.npmjs.com/package/quran-qcf4
+
+8. Fonts
+   Amiri Quran and Amiri by Khaled Hosny (SIL Open Font Licence)
+   - https://fonts.google.com/specimen/Amiri+Quran
+
+9. Tafsir and i'rab - data/tafsir/ (loaded per surah, works offline)
+   - التفسير الميسر (King Fahd Complex)
+   - تفسير السعدي (تيسير الكريم الرحمن)
+   - تفسير ابن كثير
+   - الإعراب الميسر (word-by-word i'rab; also used for the tapped word's i'rab)
+   Text from the Quranic Universal Library by Tarteel (https://qul.tarteel.ai),
+   via https://github.com/spa5k/tafsir_api
+
+10. Asbab al-nuzul - data/asbab.js
+   أسباب نزول القرآن - الواحدي (d. 468 AH), edition of Kamal Basyuni Zaghlul,
+   OpenITI 0468IbnAhmadWahidiNaysaburi.AsbabNuzul (Shamela0011456).
+   https://github.com/OpenITI/0475AH/tree/master/data/0468IbnAhmadWahidiNaysaburi
+   Linked to 513 ayahs (449 of the book's 454 items matched to an ayah).
+
+11. Similar verses (المتشابهات) - data/mutashabihat.js
+   https://github.com/Waqar144/Quran_Mutashabihat_Data
+   (based on the work of Qari Idrees al-Asim; a selection for memorisers).
+
+12. Recitation
+   Ayah audio streamed from https://everyayah.com (Alafasy_128kbps,
+   Husary_64kbps, Minshawy_Murattal_128kbps).
+   Word timings for highlighting: https://github.com/cpfair/quran-align
+   (release 2016-11-24, CC BY 4.0) - data/timing/.
+
+13. Tajweed colours - data/tajweed.js
+   https://github.com/cpfair/quran-tajweed (CC BY 4.0), annotations on the
+   Tanzil Uthmani text, matched letter-by-letter to the corpus words.
+
+14. Word grammar (التحليل الصرفي) - data/morph.js
+   Quranic Arabic Corpus tags (item 3), translated to Arabic grammar terms.
+
+15. Juz, hizb quarters, sajdah positions: quran-meta npm package.
+    English search text (Saheeh International): quran-cloud npm package.
+
+16. Mushaf page layout and script (pages are now drawn offline from this)
+   Line-by-line layout of the Madinah Mushaf (1441 AH): quran-qcf4 npm package
+   (pages/*.json, MIT licence) - built into data/layout/.
+   Mushaf fonts: QCF4 by the King Fahd Complex (calligraphy: Uthman Taha),
+   woff2 version by Ahmad ElGharib. These fonts may not be redistributed, so
+   they are NOT included in this zip: the app loads them from the npm CDN
+   (cdn.jsdelivr.net / unpkg.com) and caches them. Without internet the app
+   falls back to the Amiri Quran font with the same line layout.
+   Quran.com is now only used for word meanings, transliteration and word audio.
+
+The app icon was made for this project.

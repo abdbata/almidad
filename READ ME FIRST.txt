@@ -1,0 +1,74 @@
+QURAN READER - desktop setup
+============================
+
+TEST IT ON YOUR COMPUTER, THEN SHARE IT (Windows)
+  1. Right-click the downloaded zip -> Extract All -> choose a folder,
+     for example C:\Users\USER\Desktop\abd
+  2. In that folder double-click "Windows - Test the app.bat".
+     It checks that all files are there, then opens the app.
+  3. When you are happy, double-click "Windows - Make share zip.bat".
+     It checks the files again and creates Quran-Reader-<date>.zip on your
+     Desktop - send that file to share the app.
+
+WINDOWS
+  1. Unzip this folder somewhere permanent (e.g. Documents\Quran Reader).
+  2. Double-click "Windows - Create Desktop Shortcut.bat".
+  3. Use the new "Quran Reader" icon on your Desktop.
+  If Windows shows "Windows protected your PC": click "More info" -> "Run anyway".
+
+MAC
+  1. Unzip this folder somewhere permanent (e.g. Documents/Quran Reader).
+  2. Right-click "Mac - Create Desktop Shortcut.command" -> Open -> Open.
+     (Right-click is needed the first time because the file isn't from the App Store.)
+  3. Use the new "Quran Reader" alias on your Desktop.
+
+HOW IT WORKS
+  The shortcut starts a tiny web server on your computer (http://localhost:8765)
+  and opens the reader in its own window. Pages you've read are saved, so they
+  open later without internet.
+
+  Optional: once open in Chrome/Edge, use the menu -> "Install Quran Reader"
+  for a proper app icon in your Start menu / Launchpad.
+
+WHAT'S IN THE APP
+  Top bar:  surah list · 🔍 search · ⚙ settings · ⓘ sources · page number
+  Tap a word:
+  - its إعراب (from الإعراب الميسر) and grammar (التحليل الصرفي)
+  - the ayah, with "▶ استمع من هذه الآية"
+  - tabs: التفسير الميسر / السعدي / ابن كثير / إعراب الآية /
+    أسباب النزول / المتشابهات (the last two only when the ayah has them)
+  - the root, its meaning (المعجم القريب, then al-Raghib) and English meaning, and every place it occurs
+    (arranged like المعجم المفهرس) - tap any line to jump there
+  Buttons under the word (all about the book «المعجم القريب لكلمات ومصطلحات
+  القرآن الكريم»; al-Raghib, Mukhtar al-Sihah and the English are not editable):
+  - ✎ تعديل المعجم القريب: edit this root's entry (one box per book entry),
+    then حفظ. "النسخ السابقة" lists earlier versions.
+  - 📖 فتح المعجم القريب: the whole book as a page, in the book's order, with
+    letter links and a search box, opened at this word's entry. Every entry
+    has its own ✎ تعديل button (حفظ / إلغاء / النص الأصلي).
+  - ⬇ المعجم القريب Word / PDF: the whole book with your edits. The file name
+    carries the last-edit date and the download date, e.g.
+      المعجم القريب لكلمات ومصطلحات القرآن الكريم - آخر تعديل 2026-11-02 07-53 - تنزيل 2026-11-02 07-55.doc
+    For PDF the print window opens: choose "Save as PDF" (about 140 A4 pages).
+  The same three book buttons are also in ⚙ settings.
+  SHARED COPY (sync): the book can live in one Google Sheet you own, so every
+  user of the app reads the latest version and editors (with a password) save
+  from any device. Set-up steps: sync/HOW TO SET UP SYNC.txt.
+  Your edits are kept in this browser only. Use ⚙ -> "حفظ نسخة احتياطية" to
+  save them to a file, and "استيراد نسخة" to load them on another computer
+  (the newer version of each root is kept). Opening the app from the
+  desktop shortcut and from the file directly count as different places,
+  so always use the same way.
+  ▶ استماع (bottom): recites the page with the current word highlighted.
+    Choose reciter in ⚙; choose repeat count in the player bar.
+  ⚙ Settings: text size, theme (light / sepia / dark), two-page view on
+    wide screens, tajweed colours (with a colour guide), reciter,
+    backup / import of your meaning edits.
+  Page margins show juz / hizb / quarter markers (۞) and sajdah (۩).
+
+  Everything except the Quran page layout and the recitation audio is built
+  into the app and works offline. Full list of sources: SOURCES.txt.
+
+FULLY OFFLINE (optional)
+  With Node.js installed, run in this folder:  node download-pages.mjs
+  This downloads all 604 pages into a "data" folder (one time, a few minutes).

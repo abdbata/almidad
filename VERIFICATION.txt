@@ -1,0 +1,44 @@
+QURAN READER + ROOT INDEX - WHAT WAS CHECKED
+=============================================
+
+Quran text (used in the index, search, concordance, tajweed)
+- All 6,236 ayahs compared letter-by-letter with the King Fahd Complex
+  Uthmani text (quran-cloud): identical in 6,234. The 2 differences (12:39,
+  12:41, يَٰصَٰحِبَىِ) are a spelling convention of the Tanzil text, same word.
+- Compared with the QCF4 Madinah mushaf (1441 AH) text: 0 consonant
+  differences in all 6,236 ayahs.
+- 114 surah names and ayah counts per surah match two independent lists.
+
+Root index PDF (quran-root-index.pdf, 544 A4 pages)
+- 1,651 roots, 50,269 places. Every one of the 50,269 lines was re-checked
+  against the original corpus file: the phrase is in the stated ayah, and the
+  highlighted word carries the root of its section. 0 errors, 0 missing, 0 extra.
+- Root headings' counts equal the number of places listed under them.
+- Roots are in alphabetical order (all forms of hamza sorted as alif).
+- The one word with two roots (20:94 يَبْنَؤُمَّ) is listed under both.
+- No phrase is cut off; every character is drawn in the Amiri Quran font.
+
+App
+- Juz starts, 15 sajdah ayahs, 240 hizb quarters: match the standard lists.
+- All 77,433 mushaf words link to the right corpus word (root, grammar, tajweed).
+- Asbab al-nuzul: every item re-linked by matching its quoted ayah text;
+  66 items that had been attached to the wrong ayah were corrected.
+- Similar verses: only the pairs listed by the source are shown.
+- Tafsir / i'rab: each ayah's text checked against its ayah.
+- Recitation timing: corrected for ayahs opening with الٓر / الٓمٓر.
+- Root meanings (al-Raghib / Mukhtar al-Sihah): every root now shows only
+  its own dictionary entry. Fixed: twin roots that had shared one entry
+  (e.g. فوض / فيض, عصو / عصي, مول / ميل); numbered points inside an entry
+  that had been split off as separate entries (ثني, ثلث, ربع, خمس, أول);
+  the هاء chapter that had been attached to نأي; entries that lost their
+  first line or took the next entry's first words; letters the scan had
+  dropped, filled in from the second digital edition. Checked: no two roots
+  share text, no entry ends mid-sentence.
+
+Limits (cannot be made "100%" by checking)
+- Roots, word forms and grammar come from the Quranic Arabic Corpus, a
+  scholarly analysis. Its choices can differ from other grammarians'.
+- Tafsir, i'rab and dictionary texts are digital editions; their wording was
+  not proof-read against the printed books.
+- Page numbers follow the 1441 AH Madinah printing (56 ayahs fall on a
+  different page in older printings).
