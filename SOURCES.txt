@@ -19,7 +19,7 @@ QURAN READER - DATA SOURCES
    - https://github.com/mustafa0x/quran-morphology
 
 4. Arabic root meanings - built into index.html (1,649 of 1,651 roots)
-   a) المعجم القريب لكلمات ومصطلحات القرآن الكريم - تأليف الدكتور محمد حسان
+   a) المعجم القريب لكلمات ومصطلحات القرآن الكريم - جمع وإعداد الدكتور محمد حسان
       مصطفى حجار - 1,594 roots, shown first.
       From the Word copy of the book supplied by the app's owner; built-in
       version: the owner's edited copy of 2026-11-08 06-24 (123 entries

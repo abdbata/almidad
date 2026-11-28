@@ -421,7 +421,7 @@
     <h3>Word roots, word forms, grammar (التحليل الصرفي), Quran text by word</h3>
     <p>Quranic Arabic Corpus, University of Leeds (Kais Dukes): <a href="https://corpus.quran.com" target="_blank" rel="noopener">corpus.quran.com</a>, via <a href="https://github.com/mustafa0x/quran-morphology" target="_blank" rel="noopener">mustafa0x/quran-morphology</a>.</p>
     <h3>Arabic root meanings</h3>
-    <p>المعجم القريب لكلمات ومصطلحات القرآن الكريم — تأليف الدكتور محمد حسان مصطفى حجار (1,594 roots; shown first; from the copy of the book supplied by the app’s owner).</p>
+    <p>المعجم القريب لكلمات ومصطلحات القرآن الكريم — جمع وإعداد الدكتور محمد حسان مصطفى حجار (1,594 roots; shown first; from the copy of the book supplied by the app’s owner).</p>
     <p>المفردات في غريب القرآن — الراغب الأصفهاني (1,535 roots; al-Dawudi’s edition, entry boundaries from Kilani’s; OpenITI <a href="https://github.com/OpenITI/0525AH/tree/master/data/0502RaghibIsbahani/0502RaghibIsbahani.Mufradat" target="_blank" rel="noopener">0502RaghibIsbahani.Mufradat</a>). مختار الصحاح — الرازي for 114 more roots (OpenITI <a href="https://github.com/OpenITI/0675AH/tree/master/data/0666IbnAbiBakrZaynDinRazi/0666IbnAbiBakrZaynDinRazi.MukhtarSihah" target="_blank" rel="noopener">MukhtarSihah</a>). None for أنم and خنزر (English only).</p>
     <h3>Concordance (مواضع ورود الجذر)</h3>
     <p>Arranged like Abd al-Baqi’s <i>al-Mu‘jam al-Mufahras</i>; generated from the Quranic Arabic Corpus, not copied from the book.</p>
@@ -995,7 +995,7 @@
   }
   const QARIB_TITLE = "المعجم القريب لكلمات ومصطلحات القرآن الكريم";
   const QARIB_AUTHOR = "الدكتور محمد حسان مصطفى حجار";
-  const QARIB_SRC = `${QARIB_TITLE} — تأليف ${QARIB_AUTHOR}`;
+  const QARIB_SRC = `${QARIB_TITLE} — جمع وإعداد ${QARIB_AUTHOR}`;
   const SRC_NAME = src => src === "m" ? "مختار الصحاح — الرازي" : "المفردات في غريب القرآن — الراغب الأصفهاني";
   // ---- «المعجم القريب»: the book in its own order, and the user's edits of its entries
   // edits are kept in this browser per book entry: { id: { text, t, hist: [{ text, t }] } };
@@ -1539,7 +1539,7 @@ h2 { font-size: 19pt; color: #fff; background: #0d5c46; padding: 2px 14px; borde
     if (!forWord) h += `<div class="tools"><div class="row">${canEdit() ? `<button class="main" id="tPrint">⬇ PDF / طباعة</button><button id="tWord">⬇ Word</button>` : ""}<input id="tFind" type="search" placeholder="ابحث عن جذر أو كلمة…"></div>
 <div class="letters">${letters.map((l, k) => `<a href="#L${k}">${esc(l)}</a>`).join("")}</div>
 ${canEdit() ? `<div class="hint">اضغط ✎ بجانب أي مادة لتعديلها ثم «حفظ». للحفظ PDF اختر «حفظ بتنسيق PDF» في نافذة الطباعة.</div>` : ""}${syncOn() ? `<div class="hint" id="tSync">${esc(bookSyncLine())}</div>` : ""}</div>`;
-    h += `<h1>${QARIB_TITLE}</h1><div class="author">تأليف: ${QARIB_AUTHOR}</div><div class="meta">تاريخ هذا الملف: ${showDate(Date.now())} · آخر تعديل: <span id="tLast">${t ? showDate(t) : "النص الأصلي (بدون تعديل)"}</span>${nEdited ? ` · المواد المعدّلة: <span id="tN">${toAr(nEdited)}</span>` : ""}${data().QBV ? ` · النسخة المدمجة في التطبيق: ${esc(data().QBV)}` : ""}</div>`;
+    h += `<h1>${QARIB_TITLE}</h1><div class="author">جمع وإعداد: ${QARIB_AUTHOR}</div><div class="meta">تاريخ هذا الملف: ${showDate(Date.now())} · آخر تعديل: <span id="tLast">${t ? showDate(t) : "النص الأصلي (بدون تعديل)"}</span>${nEdited ? ` · المواد المعدّلة: <span id="tN">${toAr(nEdited)}</span>` : ""}${data().QBV ? ` · النسخة المدمجة في التطبيق: ${esc(data().QBV)}` : ""}</div>`;
     let k = 0;
     const entHtml = st => `<div class="ent" id="E-${esc(st.id)}" data-id="${esc(st.id)}"><span class="hd">${esc(st.head)}</span>: <span class="tx">${para(st.text)}</span>${st.edited ? `<span class="mk">(معدّل ${showDate(st.t)})</span>` : ""}${forWord || !canEdit() ? "" : `<button class="eb">✎ تعديل</button>`}</div>`;
     for (const x of X.order) {
