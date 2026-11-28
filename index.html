@@ -143,6 +143,14 @@
   .sec-title small { font-weight: 400; color: var(--muted); font-size: 12px; }
   .src { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; font-family: system-ui, sans-serif; }
   .word-row { display: flex; align-items: center; gap: 14px; }
+  .wnav { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 4px; }
+  .wnav-b { display: flex; align-items: center; gap: 8px; max-width: 48%; padding: 4px 12px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--paper); color: inherit; cursor: pointer; font: inherit; }
+  .wnav-b:disabled { opacity: .3; cursor: default; }
+  .wn-arrow { font-size: 20px; color: var(--accent); flex: none; }
+  .wn-txt { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .wn-ar { font-family: "Amiri Quran", serif; font-size: 22px; line-height: 1.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .wn-root { font-size: 12px; color: var(--muted); letter-spacing: .12em; }
   .word-ar { font-family: "Amiri Quran", serif; font-size: 40px; line-height: 1.8; }
   .word-info { flex: 1; direction: ltr; text-align: left; }
   .translit { color: var(--muted); font-style: italic; }
@@ -282,6 +290,10 @@
 <!-- Word panel -->
 <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="الكلمة">
   <div class="grab"></div>
+  <div id="wNav" class="wnav">
+    <button id="wPrev" class="wnav-b" aria-label="الكلمة السابقة"><span class="wn-arrow">→</span><span class="wn-txt"><span class="wn-ar"></span><span class="wn-root"></span></span></button>
+    <button id="wNext" class="wnav-b" aria-label="الكلمة التالية"><span class="wn-txt"><span class="wn-ar"></span><span class="wn-root"></span></span><span class="wn-arrow">←</span></button>
+  </div>
   <div class="word-row">
     <div id="wAr" class="word-ar"></div>
     <div class="word-info"><div id="wTr" class="translit"></div><div id="wEn" class="meaning"></div></div>
@@ -763,6 +775,43 @@
   // ---------- word panel ----------
   const wordAudio = new Audio();
   let panelVerse = null, panelTab = "muyassar", EN_T = null, panelCtx = null, panelRootNo = null, panelLemmaNo = null;
+  // ---- the word before / after, in reading order (crosses verses and pages)
+  let QIDX = null;
+  function qIndex() {
+    if (!QIDX) { const ks = Object.keys(data().Q); QIDX = { ks, at: new Map(ks.map((k, i) => [k, i])) }; }
+    return QIDX;
+  }
+  function neighbourWord(key, ci, step) {
+    const d = data(), { ks, at } = qIndex();
+    let k = at.get(key), c = ci + step;
+    while (k >= 0 && k < ks.length) {
+      const n = d.Q[ks[k]][0].split("|").length;
+      if (c >= 0 && c < n) return { key: ks[k], ci: c };
+      k += step; if (k < 0 || k >= ks.length) return null;
+      c = step > 0 ? 0 : d.Q[ks[k]][0].split("|").length - 1;
+    }
+    return null;
+  }
+  function rootLabel(key, ci) {
+    const d = data(), f = d.Q[key][1][ci];
+    if (!f) return "حرف";
+    return [...d.R[d.L[d.F[f - 1][1] - 1][1] - 1][0]].join(" ");
+  }
+  function openWordAt(key, ci) {
+    const span = [...main.querySelectorAll(`.w[data-v="${key}"]`)].find(x => x._item && x._item.ci === ci && x.textContent);
+    openPanel(span || { _item: { key, ci, type: "w" }, classList: { add() {}, remove() {} } });   // not on screen: open it anyway
+  }
+  function setWordNav(key, ci) {
+    const d = data();
+    for (const [id, step] of [["wPrev", -1], ["wNext", 1]]) {
+      const b = $(id), nb = neighbourWord(key, ci, step);
+      b.disabled = !nb;
+      b.querySelector(".wn-ar").textContent = nb ? d.Q[nb.key][0].split("|")[nb.ci] : "";
+      b.querySelector(".wn-root").textContent = nb ? rootLabel(nb.key, nb.ci) : "";
+      b.title = nb ? `${chapterName(+nb.key.split(":")[0])} ${toAr(nb.key.split(":")[1])}` : "";
+      b.onclick = nb ? () => openWordAt(nb.key, nb.ci) : null;
+    }
+  }
   function openPanel(span) {
     const { key, ci, type } = span._item; const d = data();
     const v = { verse_key: key }; panelVerse = v;
@@ -773,6 +822,7 @@
     const [s, a] = key.split(":");
     $("wAr").textContent = isWord ? words[ci] : "۝" + toAr(a);
     panelCtx = { key, ci: isWord ? ci : -1, word: isWord ? words[ci] : "" };
+    $("wNav").hidden = !isWord; if (isWord) setWordNav(key, ci);
     $("wTools").hidden = !isWord; $("wEdit").hidden = $("wDoc").hidden = $("wPdf").hidden = !canEdit();   // editing and downloads: editors only
     $("wTr").textContent = isWord ? "…" : ""; $("wEn").textContent = "";
     $("wPlay").disabled = true;
