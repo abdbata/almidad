@@ -79,6 +79,7 @@
   .line { gap: .12em; }
   .lines.glyphs .line { line-height: 1.95; min-height: 1.95em; }
   .lines.glyphs .surah-head { border: none; font-size: 1.15em; }
+  .lines.rows .line:not(.surah-head) { min-height: var(--rowh); line-height: var(--rowh); }
   .line.center, .line.short { justify-content: center; gap: .3em; }
   .lines.measuring .line { width: max-content; justify-content: flex-start; gap: .3em; }
   .lines.flow .line:not(.surah-head):not(.basmala) { display: inline; white-space: normal; }
@@ -713,8 +714,22 @@
   // mushaf), so words are evenly spaced instead of being pushed far apart.
   // Short lines (a surah's last line) are centred with normal spacing.
   // If the reader enlarges the text beyond that, it switches to flowing text.
+  // Height left for the 15 lines: the screen minus the top bar, the bottom bar and the page's own header and number.
+  const ROW_MIN = 1.8, ROW_MAX = 2.9;                            // line spacing, in letter heights
+  function linesHeightAvailable(L) {
+    const page = L.closest(".page"), ftr = document.querySelector("footer"), cs = getComputedStyle(main);
+    const top = main.getBoundingClientRect().top + window.scrollY + parseFloat(cs.paddingTop);      // everything above the page
+    const below = parseFloat(cs.paddingBottom) + (ftr ? ftr.offsetHeight : 0) + 6;
+    const chrome = top + below + (page ? page.offsetHeight - L.offsetHeight : 60);                 // + the page's own header and number
+    return Math.max(240, window.innerHeight - chrome);
+  }
+  function setRows(L) {
+    if (!L.classList.contains("rows")) return;
+    const rows = L.children.length || 15, font = parseFloat(L.style.fontSize), availH = linesHeightAvailable(L);
+    L.style.setProperty("--rowh", Math.max(font * ROW_MIN, Math.min(font * ROW_MAX, availH / rows)) + "px");
+  }
   function fitLines(L) {
-    L.style.fontSize = ""; L.style.width = ""; L.style.marginInline = ""; L.classList.remove("flow");
+    L.style.fontSize = ""; L.style.width = ""; L.style.marginInline = ""; L.classList.remove("flow", "rows"); L.style.removeProperty("--rowh");
     const lines = [...L.children].filter(x => x.classList.contains("line") && !x.classList.contains("surah-head") && !x.classList.contains("basmala") && x.children.length);
     if (!lines.length) return;
     const cs = getComputedStyle(L), base = parseFloat(cs.fontSize);
@@ -725,13 +740,14 @@
     const pad = parseFloat(cs.paddingInlineStart) || 0, avail = L.clientWidth - pad;
     const fill = base * (avail / maxW) * 0.995;                  // font size that fills the width
     let font = fill;
-    if (main.classList.contains("spread")) {                     // two pages fit the screen height
-      const rows = L.children.length || 15;
-      font = Math.min(font, (window.innerHeight - 230) / (rows * 2.05));
-    }
+    const rows = L.children.length || 15, availH = linesHeightAvailable(L);
+    if (main.classList.contains("spread")) font = Math.min(font, availH / (rows * ROW_MIN));   // two pages fit the screen height
     font *= S.scale;                                             // reader's text size, relative to what fits
     if (S.scale > 1.02) { L.style.fontSize = font + "px"; L.classList.add("flow"); return; }
     L.style.fontSize = font + "px";
+    // the rows spread down the screen like a printed page (never tighter than ROW_MIN, never airier than ROW_MAX)
+    L.classList.add("rows"); setRows(L);
+    requestAnimationFrame(() => setRows(L));                    // again once the bars have their final size
     if (font < fill * 0.97) {                                    // narrower than the page: shrink the block, keep it centred
       L.style.width = (maxW * font / base + pad + 2) + "px"; L.style.marginInline = "auto";
     }
@@ -739,6 +755,7 @@
     lines.forEach((l, i) => l.classList.toggle("short", widths[i] * font / base < full * 0.8));
   }
   const allLines = () => main.querySelectorAll(".lines");
+  if (document.fonts) document.fonts.ready.then(() => allLines().forEach(setRows));
 
   // ---------- tajweed (Amiri text mode) ----------
   let TJ = null;
