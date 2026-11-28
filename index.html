@@ -291,8 +291,8 @@
 <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="الكلمة">
   <div class="grab"></div>
   <div id="wNav" class="wnav">
-    <button id="wPrev" class="wnav-b" aria-label="الكلمة السابقة"><span class="wn-arrow">→</span><span class="wn-txt"><span class="wn-ar"></span><span class="wn-root"></span></span></button>
-    <button id="wNext" class="wnav-b" aria-label="الكلمة التالية"><span class="wn-txt"><span class="wn-ar"></span><span class="wn-root"></span></span><span class="wn-arrow">←</span></button>
+    <button id="wPrev" class="wnav-b" aria-label="المادة السابقة في المعجم القريب"><span class="wn-arrow">→</span><span class="wn-txt"><span class="wn-ar"></span><span class="wn-root"></span></span></button>
+    <button id="wNext" class="wnav-b" aria-label="المادة التالية في المعجم القريب"><span class="wn-txt"><span class="wn-ar"></span><span class="wn-root"></span></span><span class="wn-arrow">←</span></button>
   </div>
   <div class="word-row">
     <div id="wAr" class="word-ar"></div>
@@ -779,41 +779,28 @@
   // ---------- word panel ----------
   const wordAudio = new Audio();
   let panelVerse = null, panelTab = "muyassar", EN_T = null, panelCtx = null, panelRootNo = null, panelLemmaNo = null;
-  // ---- the word before / after, in reading order (crosses verses and pages)
-  let QIDX = null;
-  function qIndex() {
-    if (!QIDX) { const ks = Object.keys(data().Q); QIDX = { ks, at: new Map(ks.map((k, i) => [k, i])) }; }
-    return QIDX;
-  }
-  function neighbourWord(key, ci, step) {
-    const d = data(), { ks, at } = qIndex();
-    let k = at.get(key), c = ci + step;
-    while (k >= 0 && k < ks.length) {
-      const n = d.Q[ks[k]][0].split("|").length;
-      if (c >= 0 && c < n) return { key: ks[k], ci: c };
-      k += step; if (k < 0 || k >= ks.length) return null;
-      c = step > 0 ? 0 : d.Q[ks[k]][0].split("|").length - 1;
-    }
-    return null;
-  }
-  function rootLabel(key, ci) {
-    const d = data(), f = d.Q[key][1][ci];
-    if (!f) return "حرف";
-    return [...d.R[d.L[d.F[f - 1][1] - 1][1] - 1][0]].join(" ");
-  }
+  // ---- the entry before / after in «المعجم القريب» (the book's own order)
+  // Tapping one opens that root at its first place in the Quran (the first line of its concordance).
   function openWordAt(key, ci) {
     const span = [...main.querySelectorAll(`.w[data-v="${key}"]`)].find(x => x._item && x._item.ci === ci && x.textContent);
     openPanel(span || { _item: { key, ci, type: "w" }, classList: { add() {}, remove() {} } });   // not on screen: open it anyway
   }
+  let QBNAV = null;
+  const bookEntries = () => QBNAV || (QBNAV = qbIndex().order.filter(x => !x.letter && x.roots.length));   // entries with a Quranic root
   function setWordNav(key, ci) {
-    const d = data();
-    for (const [id, step] of [["wPrev", -1], ["wNext", 1]]) {
-      const b = $(id), nb = neighbourWord(key, ci, step);
-      b.disabled = !nb;
-      b.querySelector(".wn-ar").textContent = nb ? d.Q[nb.key][0].split("|")[nb.ci] : "";
-      b.querySelector(".wn-root").textContent = nb ? rootLabel(nb.key, nb.ci) : "";
-      b.title = nb ? `${chapterName(+nb.key.split(":")[0])} ${toAr(nb.key.split(":")[1])}` : "";
-      b.onclick = nb ? () => openWordAt(nb.key, nb.ci) : null;
+    const d = data(), f = d.Q[key][1][ci], ents = bookEntries();
+    const rootNo = f ? d.L[d.F[f - 1][1] - 1][1] : 0;
+    const at = rootNo ? ents.findIndex(x => x.roots.includes(rootNo)) : -1;
+    $("wNav").hidden = at < 0;                       // particles, and roots the book has no entry for
+    if (at < 0) return;
+    const near = step => { for (let k = at + step; k >= 0 && k < ents.length; k += step) if (!ents[k].roots.includes(rootNo)) return ents[k]; return null; };
+    for (const [id, step, label] of [["wPrev", -1, "المادة السابقة"], ["wNext", 1, "المادة التالية"]]) {
+      const b = $(id), x = near(step), occ = x ? rootIndex().get(x.roots[0]) || [] : [];
+      b.disabled = !x || !occ.length;
+      b.querySelector(".wn-ar").textContent = x ? x.head : "";
+      b.querySelector(".wn-root").textContent = x ? label : "";
+      b.title = occ.length ? `${label} في المعجم القريب · أول موضع: ${chapterName(+occ[0][0].split(":")[0])} ${toAr(occ[0][0].split(":")[1])}` : "";
+      b.onclick = occ.length ? () => openWordAt(occ[0][0], occ[0][1]) : null;
     }
   }
   function openPanel(span) {
