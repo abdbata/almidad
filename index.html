@@ -166,6 +166,53 @@
   .verse-ar { font-family: "Amiri Quran", serif; font-size: 23px; line-height: 2.1; margin: 6px 0; }
   .verse-en { direction: ltr; text-align: left; line-height: 1.55; font-size: 16px; }
   .btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .wv-modal { position: fixed; inset: 0; z-index: 60; background: rgba(4,20,17,.82); display: grid; place-items: center; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+  .wv-box { position: relative; width: min(960px, 100%); }
+  .wv-close { position: absolute; top: -6px; left: -6px; z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #fffaf0; color: #0f5a4c; font: 700 18px/1 system-ui; cursor: pointer; }
+  .wv-stage { position: relative; width: 100%; aspect-ratio: 16/10; max-height: calc(100dvh - 40px); border-radius: 22px; overflow: hidden; background: #0f5a4c; container-type: inline-size; color: #fffaf0; direction: rtl; }
+  @media (max-width: 600px) { .wv-stage { aspect-ratio: 4/5; } }
+  .wv-sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .wv-scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqw; padding: 5cqw 6cqw 12cqw; text-align: center; opacity: 0; transition: opacity .35s; }
+  .wv-scene.on { opacity: 1; }
+  .wv-scene:not(.on) * { animation: none !important; }
+  .wv-paused * { animation-play-state: paused !important; }
+  .wv-k { font: 400 4cqw/1.2 Lalezar, Tajawal, system-ui, sans-serif; color: #ffc93c; }
+  .wv-big { font: 400 13cqw/1.5 "Amiri Quran", serif; }
+  .wv-mid { font: 400 7.5cqw/1.5 "Amiri Quran", serif; }
+  .wv-say { font: 500 4cqw/1.55 Tajawal, system-ui, sans-serif; max-width: 88cqw; }
+  .wv-chip { display: inline-block; background: #fffaf0; color: #0f5a4c; border-radius: 999px; padding: .4cqw 2.4cqw; font: 700 3cqw/1.6 Tajawal, system-ui, sans-serif; }
+  .wv-row { display: flex; gap: 2.4cqw; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .wv-part { display: flex; flex-direction: column; align-items: center; gap: .8cqw; }
+  .wv-ball { width: 11cqw; height: 11cqw; border-radius: 50%; background: #ffc93c; color: #0f5a4c; display: grid; place-items: center; font: 400 7cqw/1 "Amiri Quran", serif; box-shadow: 0 1cqw 0 #d79e12; }
+  .wv-plus { font: 700 6cqw/1 Tajawal, system-ui; }
+  .wv-ayah { font: 400 5.6cqw/2.1 "Amiri Quran", serif; max-width: 90cqw; }
+  .wv-ayah span { display: inline-block; margin: 0 .6cqw; }
+  .wv-hl { background: #ffc93c; color: #0f5a4c; border-radius: 1.4cqw; padding: 0 1cqw; }
+  .wv-fig { flex: 0 0 auto; width: 52cqw; height: auto; overflow: visible; }
+  .wv-sum { background: #ffc93c; color: #0f5a4c; border-radius: 3cqw; padding: 0 4cqw; font: 400 6.5cqw/1.6 "Amiri Quran", serif; }
+  .wv-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 2.4cqw; padding: 1.6cqw 3cqw; background: rgba(5,30,25,.55); direction: rtl; }
+  .wv-btn { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #ffc93c; color: #0f5a4c; font: 700 18px/1 system-ui; cursor: pointer; }
+  .wv-track { flex: 1; display: flex; gap: 4px; direction: ltr; flex-direction: row-reverse; }
+  .wv-dot { flex: 1; height: 8px; border-radius: 4px; border: 0; padding: 0; background: rgba(255,255,255,.25); cursor: pointer; position: relative; overflow: hidden; }
+  .wv-dot i { position: absolute; top: 0; bottom: 0; right: 0; width: 0; background: #ffc93c; }
+  .wv-time { font: 500 13px/1 Tajawal, system-ui; color: #d9ece7; font-variant-numeric: tabular-nums; white-space: nowrap; direction: ltr; }
+  .wv-cover { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(5,30,25,.3); border: 0; cursor: pointer; }
+  .wv-cover b { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: #ffc93c; color: #0f5a4c; font-size: 34px; box-shadow: 0 6px 0 #d79e12; }
+  @keyframes wv-pop { 0% { opacity: 0; transform: scale(.3); } 70% { transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes wv-rise { from { opacity: 0; transform: translateY(4cqw); } to { opacity: 1; transform: none; } }
+  @keyframes wv-up { 0% { transform: translate(0,0); } 100% { transform: translate(52px,-58px); } }
+  @keyframes wv-s1 { 0%,15% { transform: translateX(0); } 45%,62% { transform: translateX(44px); } 100% { transform: translateX(0); } }
+  @keyframes wv-s2 { 0%,15% { transform: translateX(0); } 45%,62% { transform: translateX(-44px); } 100% { transform: translateX(0); } }
+  @keyframes wv-wave { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-16deg); } }
+  @keyframes wv-glow { 0%,100% { box-shadow: 0 0 0 0 rgba(255,201,60,.7); } 50% { box-shadow: 0 0 0 2cqw rgba(255,201,60,0); } }
+  .wv-a-pop { animation: wv-pop .7s cubic-bezier(.2,1.4,.4,1) var(--d,0s) both; }
+  .wv-a-rise { animation: wv-rise .6s ease var(--d,0s) both; }
+  .wv-a-up { animation: wv-up 1.6s ease-in-out 1.1s both; }
+  .wv-a-s1 { animation: wv-s1 2.2s ease-in-out 1s both; }
+  .wv-a-s2 { animation: wv-s2 2.2s ease-in-out 1s both; }
+  .wv-a-wave { transform-box: fill-box; transform-origin: 0 50%; animation: wv-wave .8s ease-in-out .4s 3; }
+  .wv-a-glow { animation: wv-pop .7s cubic-bezier(.2,1.4,.4,1) var(--d,0s) both, wv-glow 1.4s ease 1.2s 2; }
+  @media (prefers-reduced-motion: reduce) { .wv-scene * { animation: none !important; } }
   .wtools { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 2px; }
   .wtools .chip { font-size: 13px; padding: 6px 10px; }
   .editbox { margin: 8px 0 12px; padding: 12px; border: 1px solid var(--accent); border-radius: 14px; background: var(--bg); }
@@ -301,6 +348,7 @@
   </div>
   <div id="wTools" class="wtools">
     <button id="wEdit" class="chip">✎ تعديل المعجم القريب</button>
+    <button id="wVideo" class="chip">🎬 شرح متحرك</button>
     <button id="wPage" class="chip">📖 فتح المعجم القريب</button>
     <button id="wDoc" class="chip">⬇ المعجم القريب Word</button>
     <button id="wPdf" class="chip">⬇ المعجم القريب PDF</button>
@@ -349,6 +397,14 @@
     <div id="gIrab" class="gram-irab"></div>
     <ul id="gMorph" class="morph"></ul>
     <span class="src">الإعراب: «الإعراب الميسر» · التحليل الصرفي: المدونة القرآنية (Quranic Arabic Corpus)</span>
+  </div>
+</div>
+
+<!-- Animated explainer of a word (editors) -->
+<div id="wvModal" class="wv-modal" hidden role="dialog" aria-modal="true" aria-label="شرح متحرك">
+  <div class="wv-box">
+    <button id="wvClose" class="wv-close" aria-label="إغلاق">✕</button>
+    <div id="wvStage" class="wv-stage wv-paused"></div>
   </div>
 </div>
 
@@ -814,7 +870,7 @@
     $("wAr").textContent = isWord ? words[ci] : "۝" + toAr(a);
     panelCtx = { key, ci: isWord ? ci : -1, word: isWord ? words[ci] : "" };
     $("wNav").hidden = !isWord; if (isWord) setWordNav(key, ci);
-    $("wTools").hidden = !isWord; $("wEdit").hidden = $("wDoc").hidden = $("wPdf").hidden = !canEdit();   // editing and downloads: editors only
+    $("wTools").hidden = !isWord; $("wEdit").hidden = $("wVideo").hidden = $("wDoc").hidden = $("wPdf").hidden = !canEdit();   // editing and downloads: editors only
     $("wTr").textContent = isWord ? "…" : ""; $("wEn").textContent = "";
     $("wPlay").disabled = true;
     if (isWord) wordInfo(key, ci, v);
@@ -1533,6 +1589,100 @@
   $("eSave").onclick = saveEditor;
   $("eCancel").onclick = () => { $("editBox").hidden = true; };
   $("eReset").onclick = resetEditor;
+
+  // ---------- 🎬 animated explainer of the word (editors) ----------
+  // Built from the word's own data: parts and grammar (corpus), root, meaning (المعجم القريب), forms of the root, the verse.
+  // A root can have its own hand-made drawings in WV_ART (only فوض so far); others show the same scenes with text.
+  const WV_PERSON = `<ellipse cx="110" cy="160" rx="70" ry="8" fill="#0a463b"/><rect x="80" y="78" width="58" height="76" rx="26" fill="#ff6f59"/><circle cx="109" cy="56" r="26" fill="#ffd9b8"/><path d="M84 52 q25 -30 50 0 q-6 -22 -25 -24 q-19 2 -25 24z" fill="#3b2a22"/><circle cx="100" cy="58" r="3" fill="#12201c"/><circle cx="118" cy="58" r="3" fill="#12201c"/><path d="M101 67 q8 6 16 0" stroke="#12201c" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  const WV_ART = {
+    "فوض": {
+      meaning: `<svg class="wv-fig" viewBox="0 0 360 170" aria-hidden="true"><g class="wv-a-rise" style="--d:.2s">${WV_PERSON}<rect x="128" y="92" width="34" height="11" rx="5.5" fill="#ff6f59"/></g>
+        <g class="wv-a-up"><rect x="150" y="70" width="46" height="38" rx="6" fill="#ffc93c"/><path d="M150 82 h46" stroke="#d79e12" stroke-width="3"/><text x="173" y="102" text-anchor="middle" font-family="Tajawal" font-weight="700" font-size="13" fill="#0f5a4c">أمري</text></g>
+        <path d="M206 66 q30 -30 62 -36" stroke="#ffc93c" stroke-width="4" fill="none" stroke-dasharray="8 8" class="wv-a-rise" style="--d:.8s"/>
+        <text x="300" y="36" text-anchor="middle" font-family="Tajawal" font-weight="700" font-size="17" fill="#fffaf0" class="wv-a-rise" style="--d:2.6s">إلى الله</text></svg>`,
+      forms: { svg: `<svg class="wv-fig" style="width:44cqw" viewBox="0 0 360 150" aria-hidden="true"><g class="wv-a-s1"><circle cx="90" cy="48" r="22" fill="#ffd9b8"/><rect x="68" y="72" width="44" height="60" rx="20" fill="#5ec2a7"/><rect x="104" y="84" width="28" height="9" rx="4.5" fill="#5ec2a7"/><rect x="120" y="70" width="26" height="22" rx="4" fill="#ffc93c"/></g><g class="wv-a-s2"><circle cx="270" cy="48" r="22" fill="#e9b48f"/><rect x="248" y="72" width="44" height="60" rx="20" fill="#ff6f59"/><rect x="228" y="84" width="28" height="9" rx="4.5" fill="#ff6f59"/><rect x="214" y="70" width="26" height="22" rx="4" fill="#fffaf0"/></g></svg>`,
+        lines: ["<b>تفاوض الشريكان</b>: اشتركا، ففوّض كلٌّ أمرَه إلى صاحبه وهو راضٍ", "<b>فوضى</b>: مختلطين، كلٌّ فوّض أمره إلى الآخر"] },
+    },
+  };
+  const WV_BOOK = `<svg class="wv-fig" style="width:30cqw" viewBox="0 0 200 120" aria-hidden="true"><ellipse cx="100" cy="112" rx="70" ry="7" fill="#0a463b"/><g class="wv-a-pop" style="--d:.2s"><path d="M100 30 q-40 -16 -80 -4 v74 q40 -12 80 4z" fill="#fffaf0"/><path d="M100 30 q40 -16 80 -4 v74 q-40 -12 -80 4z" fill="#f1e6cf"/><path d="M100 30 v74" stroke="#d79e12" stroke-width="3"/><g stroke="#0f5a4c" stroke-width="3" stroke-linecap="round" opacity=".5"><path d="M34 46 h50M34 58 h44M34 70 h50M116 46 h50M122 58 h44M116 70 h50"/></g></g></svg>`;
+  // Arabic counting: مرة واحدة، مرتان، ٣–١٠ مرات، ١١+ مرة
+  const wvTimes = n => n === 1 ? "مرة واحدة" : n === 2 ? "مرتان" : n <= 10 ? toAr(n) + " مرات" : toAr(n) + " مرة";
+  const STEM_TAGS = new Set(["V", "N", "PN", "ADJ", "IMPN", "LOC", "T", "NV"]);
+  async function wordVideoScenes() {
+    const d = data(), { key, ci } = panelCtx, [s, a] = key.split(":").map(Number), words = d.Q[key][0].split("|");
+    const f = d.Q[key][1][ci], lemmaNo = f ? d.F[f - 1][1] : 0, rootNo = lemmaNo ? d.L[lemmaNo - 1][1] : 0;
+    const root = rootNo ? d.R[rootNo - 1][0] : "", M = rootNo ? meaningsOf(rootNo) : null, art = WV_ART[root] || {};
+    let segs = [];
+    try { const MO = await loadData("data/morph.js", "morph"); segs = M ? (MO.T[MO.V[key][ci]] || []) : (MO.T[MO.V[key][ci]] || []); } catch {}
+    const stem = segs.find(x => STEM_TAGS.has(x[1])) || segs[0];
+    const occ = rootNo ? (rootIndex().get(rootNo) || []) : [];
+    const lemmas = new Map(); for (const o of occ) { const l = d.F[o[2] - 1][1]; lemmas.set(l, (lemmas.get(l) || 0) + 1); }
+    // meaning: المعجم القريب without its opening list of Quranic words, else al-Raghib
+    const raw = (M && (M.qb || M.ar) || "").split("\n")[0].replace(/^\s*\([^)]*\)\s*[،,:]?\s*/, "").trim();
+    const long = raw.length > 150 ? raw.slice(0, raw.lastIndexOf("،", 150) > 60 ? raw.lastIndexOf("،", 150) : 150) + "…" : raw;
+    const short = raw.split(/[،,]/)[0].replace(/^\d+\s*-\s*/, "").trim().slice(0, 60);
+    const src = M && M.qb ? "المعجم القريب" : "المفردات للراغب الأصفهاني";
+    const e = esc, sc = [];
+    sc.push({ t: 3, h: `<div class="wv-k wv-a-rise">كلمة من القرآن</div><div class="wv-big wv-a-pop" style="--d:.3s">${e(words[ci])}</div><span class="wv-chip wv-a-rise" style="--d:1s">سورة ${e(chapterName(s))} · الآية ${toAr(a)}</span>` });
+    const parts = segs.length > 1 ? segs.map((x, k) => `${k ? `<div class="wv-plus wv-a-pop" style="--d:${.3 + k * .6 - .3}s">+</div>` : ""}<div class="wv-part wv-a-pop" style="--d:${.3 + k * .6}s"><div class="wv-mid">${e(x[0] || "(محذوف)")}</div><span class="wv-chip">${e(describeSeg(x).split("،")[0])}</span></div>`).join("") : "";
+    const balls = [...root].map((c, k) => `<div class="wv-ball wv-a-pop" style="--d:${(segs.length > 1 ? 2 : .6) + k * .3}s">${e(c)}</div>`).join("");
+    if (parts || root) sc.push({ t: 4.5, h: `<div class="wv-k wv-a-rise">${parts ? "نفكّها إلى أجزاء" : "الجذر"}</div>${parts ? `<div class="wv-row">${parts}</div>` : ""}${root ? `<div class="wv-say wv-a-rise" style="--d:${parts ? 1.6 : .3}s">والجذر ${toAr(root.length)} أحرف:</div><div class="wv-row">${balls}</div>` : `<div class="wv-say wv-a-rise" style="--d:1.6s">هذه الكلمة حرف أو ضمير، ليس لها جذر</div>`}` });
+    if (stem) { const bits = describeSeg(stem).split("،").map(x => x.trim()).filter(Boolean).slice(0, 4);
+      sc.push({ t: 3.5, h: `<div class="wv-k wv-a-rise">ما نوعها؟</div><div class="wv-mid wv-a-pop" style="--d:.2s">${e(stem[0])}</div><div class="wv-row">${bits.map((b, k) => `<span class="wv-chip wv-a-pop" style="--d:${.6 + k * .3}s">${e(b)}</span>`).join("")}</div>` }); }
+    if (raw) sc.push({ t: 5, h: `<div class="wv-k wv-a-rise">ما معناها؟</div>${art.meaning || WV_BOOK}<div class="wv-say wv-a-rise" style="--d:${art.meaning ? 2.2 : 1}s">«${e(long)}»</div><span class="wv-chip wv-a-rise" style="--d:${art.meaning ? 2.8 : 1.6}s">${src}</span>` });
+    if (art.forms) sc.push({ t: 4.5, h: `<div class="wv-k wv-a-rise">من نفس الجذر</div>${art.forms.svg}${art.forms.lines.map((l, k) => `<div class="wv-say wv-a-rise" style="--d:${.6 + k * 1.2}s">${l}</div>`).join("")}` });
+    else if (lemmas.size > 1) sc.push({ t: 4.5, h: `<div class="wv-k wv-a-rise">من نفس الجذر في القرآن</div><div class="wv-row">${[...lemmas].sort((x, y) => y[1] - x[1]).slice(0, 6).map(([l, n], k) => `<div class="wv-part wv-a-pop" style="--d:${.3 + k * .35}s"><div class="wv-mid" style="font-size:6cqw">${e(d.L[l - 1][0])}</div><span class="wv-chip">${wvTimes(n)}</span></div>`).join("")}</div>` });
+    sc.push({ t: Math.min(8, 3 + words.length * .25), h: `<div class="wv-k wv-a-rise">في الآية</div><div class="wv-ayah">${words.map((w, k) => `<span class="wv-a-rise${k === ci ? " wv-hl wv-a-glow" : ""}" style="--d:${(.25 + k * .2).toFixed(2)}s">${e(w)}</span>`).join(" ")}</div>` });
+    sc.push({ t: 4, h: `<div class="wv-k wv-a-rise">الخلاصة</div>${short ? `<div class="wv-sum wv-a-glow" style="--d:.2s">${e(words[ci])} = ${e(short)}</div>` : ""}${root ? `<div class="wv-say wv-a-rise" style="--d:1s">الجذر «${e([...root].join(" "))}» ورد في القرآن ${wvTimes(occ.length)}</div>` : ""}${M && M.qb ? `<span class="wv-chip wv-a-rise" style="--d:1.6s">المعجم القريب · جمع وإعداد ${QARIB_AUTHOR}</span>` : ""}` });
+    return sc;
+  }
+  const wv = { t: 0, playing: false, last: 0, cur: -1, starts: [], durs: [], total: 0 };
+  function wvFonts() {
+    if (document.getElementById("wvFonts")) return;
+    const l = document.createElement("link"); l.id = "wvFonts"; l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700&display=swap"; document.head.appendChild(l);
+  }
+  async function openWordVideo() {
+    if (!canEdit() || !panelCtx || panelCtx.ci < 0) return;
+    wvFonts();
+    const scenes = await wordVideoScenes(), st = $("wvStage");
+    st.innerHTML = `<svg class="wv-sky" viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="690" cy="90" r="120" fill="#13695a"/><circle cx="120" cy="430" r="170" fill="#0c4e42"/><g fill="#fff" opacity=".12"><circle cx="210" cy="80" r="5"/><circle cx="560" cy="60" r="4"/><circle cx="380" cy="120" r="3"/><circle cx="730" cy="300" r="4"/><circle cx="60" cy="160" r="3"/></g></svg>`
+      + scenes.map(x => `<section class="wv-scene">${x.h}</section>`).join("")
+      + `<button class="wv-cover" id="wvCover" aria-label="تشغيل"><b>▶</b></button><div class="wv-bar"><button class="wv-btn" id="wvPlay" aria-label="تشغيل">▶</button><div class="wv-track" id="wvTrack"></div><span class="wv-time" id="wvTime"></span></div>`;
+    wv.durs = scenes.map(x => x.t); wv.total = wv.durs.reduce((p, q) => p + q, 0);
+    wv.starts = wv.durs.map((_, i) => wv.durs.slice(0, i).reduce((p, q) => p + q, 0));
+    wv.t = 0; wv.cur = -1; wv.playing = false;
+    $("wvTrack").innerHTML = scenes.map((_, i) => `<button class="wv-dot" data-i="${i}" aria-label="المشهد ${toAr(i + 1)}" style="flex:${wv.durs[i]}"><i></i></button>`).join("");
+    for (const b of $("wvTrack").children) b.onclick = () => wvSeek(wv.starts[+b.dataset.i]);
+    $("wvPlay").onclick = () => { if (wv.t >= wv.total) wvSeek(0); else wvPlay(!wv.playing); };
+    $("wvCover").onclick = () => { if (wv.t >= wv.total) wvSeek(0); else wvPlay(true); };
+    $("wvModal").hidden = false; wvRender();
+  }
+  const wvFmt = x => Math.floor(x / 60) + ":" + String(Math.floor(x % 60)).padStart(2, "0");
+  function wvRender() {
+    const sc = [...$("wvStage").querySelectorAll(".wv-scene")];
+    let i = wv.starts.findIndex((s0, k) => wv.t >= s0 && wv.t < s0 + wv.durs[k]); if (i < 0) i = sc.length - 1;
+    if (i !== wv.cur) { wv.cur = i; sc.forEach((x, k) => x.classList.toggle("on", k === i)); }
+    [...$("wvTrack").children].forEach((b, k) => { b.firstChild.style.width = Math.max(0, Math.min(1, (wv.t - wv.starts[k]) / wv.durs[k])) * 100 + "%"; });
+    $("wvTime").textContent = wvFmt(wv.t) + " / " + wvFmt(wv.total);
+  }
+  function wvFrame(now) {
+    if (!wv.playing) return;
+    wv.t += (now - wv.last) / 1000; wv.last = now;
+    if (wv.t >= wv.total) { wv.t = wv.total; wvPlay(false); $("wvPlay").textContent = "↻"; }
+    wvRender(); if (wv.playing) requestAnimationFrame(wvFrame);
+  }
+  function wvPlay(on) {
+    wv.playing = on; $("wvStage").classList.toggle("wv-paused", !on); $("wvCover").hidden = on;
+    $("wvPlay").textContent = on ? "❚❚" : "▶";
+    if (on) { wv.last = performance.now(); requestAnimationFrame(wvFrame); }
+  }
+  function wvSeek(x) { wv.t = x; wv.cur = -1; wvRender(); if (!wv.playing) wvPlay(true); }
+  function closeWordVideo() { wv.playing = false; $("wvModal").hidden = true; $("wvStage").innerHTML = ""; }
+  $("wVideo").onclick = () => openWordVideo().catch(e => alert("تعذّر تحضير الشرح: " + e.message));
+  $("wvClose").onclick = closeWordVideo;
+  $("wvModal").addEventListener("click", ev => { if (ev.target === $("wvModal")) closeWordVideo(); });
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("wvModal").hidden) { ev.stopPropagation(); closeWordVideo(); } }, true);
 
   // ---------- the whole book: a page (editable entry by entry), Word and PDF ----------
   const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
