@@ -1516,6 +1516,9 @@ h2 { font-size: 19pt; color: #fff; background: #0d5c46; padding: 2px 14px; borde
 .ctl button { padding: 6px 14px; border-radius: 999px; border: 1px solid #0d5c46; background: #fff; color: #0d5c46; cursor: pointer; font-size: 14px; }
 .ctl button.main { background: #0d5c46; color: #fff; }
 .ent.editing { background: #fffbea; outline: 2px dashed #e0b84a; border-radius: 6px; }
+.ref { margin-top: 8px; padding: 8px 12px; background: #f3f7f5; border-right: 4px solid #7fa79a; border-radius: 6px; font-size: 13.5pt; color: #333; }
+.ref-h { font-size: 11pt; font-weight: bold; color: #0d5c46; margin: 6px 0 2px; font-family: system-ui, sans-serif; }
+.ref-t { white-space: pre-line; line-height: 1.8; }
 .ent.editing .tx { display: block; outline: none; min-height: 2em; background: #fff; padding: 6px; border-radius: 6px; margin-top: 4px; }
 .ent.here { background: #eaf6f1; border-radius: 6px; }
 .tools { position: sticky; top: 0; background: #fff; padding: 8px 0 6px; border-bottom: 1px solid #ddd; z-index: 2; font-family: system-ui, sans-serif; }
@@ -1526,7 +1529,7 @@ h2 { font-size: 19pt; color: #fff; background: #0d5c46; padding: 2px 14px; borde
 .letters { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .letters a { text-decoration: none; color: #0d5c46; border: 1px solid #cfe3db; border-radius: 6px; padding: 0 7px; font-size: 14px; font-family: "Amiri", serif; }
 .hint { font-size: 12px; color: #777; }
-@media print { .tools, .eb, .ctl { display: none !important; } body { padding: 0; max-width: none; } h2 { break-after: avoid; background: none; color: #0d5c46; border-bottom: 2px solid #0d5c46; } .ent { break-inside: avoid; } .ent.here { background: none; } }
+@media print { .tools, .eb, .ctl, .ref { display: none !important; } body { padding: 0; max-width: none; } h2 { break-after: avoid; background: none; color: #0d5c46; border-bottom: 2px solid #0d5c46; } .ent { break-inside: avoid; } .ent.here { background: none; } }
 </style></head><body>`;
     const letters = X.order.filter(x => x.letter).map(x => x.letter);
     if (!forWord) h += `<div class="tools"><div class="row"><button class="main" id="tPrint">⬇ PDF / طباعة</button><button id="tWord">⬇ Word</button><input id="tFind" type="search" placeholder="ابحث عن جذر أو كلمة…"></div>
@@ -1603,7 +1606,7 @@ h2 { font-size: 19pt; color: #fff; background: #0d5c46; padding: 2px 14px; borde
     const refreshHeader = () => {
       const t = lastEditTime(); $$("tLast").textContent = t ? showDate(t) : "النص الأصلي (بدون تعديل)"; doc.title = bookFileName();
     };
-    const finish = (ent, tx) => { ent.classList.remove("editing"); tx.contentEditable = "false"; const c = ent.querySelector(".ctl"); if (c) c.remove(); ent.querySelector(".eb").hidden = false; };
+    const finish = (ent, tx) => { ent.classList.remove("editing"); tx.contentEditable = "false"; for (const c of ent.querySelectorAll(".ctl, .ref")) c.remove(); ent.querySelector(".eb").hidden = false; };
     doc.body.addEventListener("click", ev => {
       const b = ev.target.closest(".eb"); if (!b) return;
       const ent = b.closest(".ent"), tx = ent.querySelector(".tx"), id = ent.dataset.id;
@@ -1629,6 +1632,18 @@ h2 { font-size: 19pt; color: #fff; background: #0d5c46; padding: 2px 14px; borde
       mk("النص الأصلي", "", () => { tx.textContent = st.orig; tx.focus(); });
       if (st.hist.length) mk(`النسخة السابقة (${toAr(st.hist.length)})`, "", () => { tx.textContent = st.hist[st.hist.length - 1].text; tx.focus(); });
       ent.appendChild(ctl);
+      // while editing: al-Raghib al-Asfahani's entry for the same root(s), for reference only (never saved or printed)
+      const ref = doc.createElement("div"); ref.className = "ref";
+      const e0 = qbIndex().byId.get(id);
+      const nos = e0 ? e0.roots : [data().R.findIndex(r => r[0] === id.slice(1)) + 1].filter(Boolean);
+      for (const no of nos) {
+        const r = data().R[no - 1]; if (!r) continue;
+        const rh = doc.createElement("div"); rh.className = "ref-h"; rh.textContent = `${SRC_NAME(r[4])} · الجذر: ${[...r[0]].join(" ")}`;
+        const rt = doc.createElement("div"); rt.className = "ref-t"; rt.textContent = r[3] || "لا يوجد نص لهذا الجذر.";
+        ref.append(rh, rt);
+      }
+      if (!ref.children.length) ref.textContent = "لا يوجد جذر قرآني مرتبط بهذه المادة.";
+      ent.appendChild(ref);
     });
     if (focusRoot) {
       const ids = qbIndex().byRoot.get(focusRoot) || [];
