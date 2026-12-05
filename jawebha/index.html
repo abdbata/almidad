@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f5c">
+<title>جاوبها — Jawebha</title>
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f3e9; --card: #fffdf7; --ink: #23302b; --muted: #6b766f; --line: #e4dccb;
+    --brand: #1f6f5c; --brand-2: #155445; --gold: #c9962b; --bad: #c2453f; --good: #2e9d5b;
+    --c0: #d9534f; --c1: #2f7fd1; --c2: #d99a1c; --c3: #2e9d5b;
+    --r: 16px; --shadow: 0 2px 0 rgba(0,0,0,.04), 0 8px 24px rgba(31,111,92,.08);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Tajawal", "Segoe UI", Tahoma, sans-serif; background: var(--bg); color: var(--ink);
+    font-size: 17px; line-height: 1.6; -webkit-tap-highlight-color: transparent;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+  .wide { max-width: 1100px; }
+  header.bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  header.bar .logo { font-weight: 800; font-size: 22px; color: var(--brand); letter-spacing: .5px; }
+  header.bar .sp { flex: 1; }
+  .who { color: var(--muted); font-size: 15px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; box-shadow: var(--shadow); margin-bottom: 14px; }
+  .card h2 { margin: 0 0 10px; font-size: 19px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; }
+  label.f { display: block; font-size: 14px; color: var(--muted); margin: 10px 0 4px; }
+  input[type=text], input[type=password], select, textarea {
+    width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--brand); }
+  textarea { min-height: 80px; resize: vertical; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .row > * { flex: 1; min-width: 0; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; cursor: pointer;
+    background: var(--brand); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 700; text-decoration: none;
+    transition: transform .06s, background .15s;
+  }
+  .btn:hover { background: var(--brand-2); }
+  .btn:active { transform: translateY(1px); }
+  .btn[disabled] { opacity: .45; cursor: default; }
+  .btn.block { width: 100%; }
+  .btn.big { padding: 16px 22px; font-size: 20px; }
+  .btn.ghost { background: transparent; color: var(--brand); border: 1.5px solid var(--line); }
+  .btn.ghost:hover { background: #f1ecdf; }
+  .btn.danger { background: transparent; color: var(--bad); border: 1.5px solid #ecc9c6; }
+  .btn.gold { background: var(--gold); }
+  .link { background: none; border: 0; color: var(--brand); cursor: pointer; padding: 4px; text-decoration: underline; }
+  .err { color: var(--bad); font-size: 15px; min-height: 1.2em; margin-top: 8px; }
+  .hide { display: none !important; }
+  .banner { background: #fff4d6; border: 1px solid #f0d99a; color: #6b5313; padding: 10px 14px; border-radius: 12px; font-size: 14px; margin-bottom: 14px; }
+  .banner.join { background: #e5f3ee; border-color: #b8ddd0; color: var(--brand-2); font-size: 16px; }
+
+  /* Home */
+  .hero { text-align: center; padding: 26px 0 10px; }
+  .hero .mark { width: 92px; height: 92px; border-radius: 26px; margin: 0 auto 10px; display: grid; place-items: center;
+    background: linear-gradient(145deg, var(--brand), #2a8f76); color: #fff; font-size: 52px; font-weight: 800; box-shadow: 0 10px 30px rgba(31,111,92,.3); }
+  .hero h1 { margin: 0; font-size: 40px; font-weight: 800; color: var(--brand); }
+  .hero p { margin: 4px 0 0; color: var(--muted); }
+  .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; margin: 14px 0; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .code-in { text-align: center; letter-spacing: 6px; font-weight: 800; font-size: 24px; text-transform: uppercase; direction: ltr; }
+
+  /* Admin */
+  .tabs { display: flex; gap: 6px; margin-bottom: 14px; background: #ece5d4; padding: 5px; border-radius: 14px; }
+  .tabs button { flex: 1; border: 0; background: transparent; padding: 10px; border-radius: 10px; cursor: pointer; font-weight: 700; color: var(--muted); }
+  .tabs button.on { background: var(--card); color: var(--brand); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .qitem { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; background: #fff; }
+  .qitem .qt { font-weight: 700; }
+  .qitem .cat { display: inline-block; font-size: 12px; background: #e5f3ee; color: var(--brand-2); padding: 1px 8px; border-radius: 99px; margin-bottom: 4px; }
+  .qitem ul { margin: 6px 0 8px; padding: 0 18px 0 0; }
+  .qitem li.ok { color: var(--good); font-weight: 700; }
+  .qitem li.ok::after { content: " ✓"; }
+  .choice-edit { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .choice-edit input[type=radio] { width: 22px; height: 22px; accent-color: var(--good); flex: none; }
+  .choice-edit .dot { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+  .overlay { position: fixed; inset: 0; background: rgba(20,30,25,.45); display: grid; place-items: center; padding: 16px; z-index: 50; }
+  .overlay .card { width: 100%; max-width: 560px; max-height: 92vh; overflow: auto; margin: 0; }
+  .count { color: var(--muted); font-size: 14px; }
+
+  /* Room */
+  .room-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .room-top .t { font-weight: 800; font-size: 18px; color: var(--brand); }
+  .pill { background: #ece5d4; border-radius: 99px; padding: 3px 12px; font-size: 14px; font-weight: 700; }
+  .pill.score { background: var(--brand); color: #fff; }
+  .lobby { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 820px) { .lobby.host { grid-template-columns: 360px 1fr; } }
+  .qrbox { text-align: center; }
+  .qrbox .qr { background: #fff; border-radius: 14px; padding: 10px; display: inline-block; border: 1px solid var(--line); }
+  .qrbox .qr svg { width: 220px; height: 220px; display: block; }
+  .lobby.host .qrbox .qr svg { width: 300px; height: 300px; }
+  .bigcode { font-size: 44px; font-weight: 800; letter-spacing: 8px; direction: ltr; color: var(--ink); line-height: 1.1; margin: 8px 0 2px; }
+  .joinurl { direction: ltr; font-size: 13px; color: var(--muted); word-break: break-all; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: #fff; border: 1.5px solid var(--line); border-radius: 99px; padding: 6px 14px; font-weight: 700; animation: pop .25s ease-out; }
+  .chip.me { border-color: var(--brand); color: var(--brand); }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+  .center { text-align: center; }
+  .wait { display: inline-flex; gap: 5px; vertical-align: middle; }
+  .wait i { width: 7px; height: 7px; background: var(--brand); border-radius: 50%; animation: b 1s infinite; }
+  .wait i:nth-child(2) { animation-delay: .15s; } .wait i:nth-child(3) { animation-delay: .3s; }
+  @keyframes b { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+  .countdown { font-size: 120px; font-weight: 800; color: var(--brand); text-align: center; line-height: 1; padding: 50px 0 20px; }
+  .timer { height: 10px; background: #e7dfcd; border-radius: 99px; overflow: hidden; margin: 6px 0 4px; }
+  .timer > div { height: 100%; background: var(--brand); border-radius: 99px; transition: width .2s linear; }
+  .timer.low > div { background: var(--bad); }
+  .timer-row { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+  .qtext { font-size: 24px; font-weight: 800; text-align: center; margin: 18px 4px 20px; line-height: 1.5; }
+  .choices { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 560px) { .choices { grid-template-columns: 1fr 1fr; } }
+  .ch {
+    position: relative; border: 0; border-radius: 16px; padding: 18px 18px 18px 52px; min-height: 76px; color: #fff; font-size: 20px; font-weight: 800;
+    text-align: right; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.18); transition: transform .08s, opacity .2s, filter .2s; display: flex; align-items: center; gap: 12px;
+  }
+  .ch:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
+  .ch .shape { font-size: 22px; opacity: .9; flex: none; }
+  .ch .n { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,.25); border-radius: 99px; padding: 0 10px; font-size: 16px; }
+  .ch.k0 { background: var(--c0); } .ch.k1 { background: var(--c1); } .ch.k2 { background: var(--c2); } .ch.k3 { background: var(--c3); }
+  .ch[disabled] { cursor: default; }
+  .ch.dim { opacity: .35; filter: grayscale(.4); }
+  .ch.picked { outline: 4px solid var(--ink); outline-offset: 2px; }
+  .ch.right { outline: 4px solid var(--good); outline-offset: 2px; opacity: 1; filter: none; }
+  .ch.right::before { content: "✓"; position: absolute; right: -8px; top: -10px; background: var(--good); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; border: 2px solid #fff; }
+  .result { text-align: center; border-radius: 16px; padding: 14px; margin: 16px 0; font-size: 22px; font-weight: 800; color: #fff; }
+  .result.ok { background: var(--good); } .result.no { background: var(--bad); } .result.none { background: #8a948e; }
+  .result small { display: block; font-size: 15px; font-weight: 500; opacity: .95; }
+  .board { list-style: none; margin: 0; padding: 0; }
+  .board li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--line); margin-bottom: 6px; }
+  .board li .rk { width: 30px; height: 30px; border-radius: 50%; background: #ece5d4; display: grid; place-items: center; font-weight: 800; font-size: 14px; flex: none; }
+  .board li .nm { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .board li .sc { font-weight: 800; color: var(--brand); }
+  .board li.me { border-color: var(--brand); background: #eef7f3; }
+  .board li.r1 .rk { background: #f3d77a; } .board li.r2 .rk { background: #dcdcdc; } .board li.r3 .rk { background: #e8b98c; }
+  .podium { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin: 20px 0 16px; }
+  .podium .p { text-align: center; width: 30%; max-width: 170px; }
+  .podium .p .nm { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .podium .p .sc { color: var(--muted); font-size: 14px; }
+  .podium .p .blk { border-radius: 14px 14px 0 0; color: #fff; font-size: 34px; font-weight: 800; display: grid; place-items: center; margin-top: 6px; }
+  .podium .p1 .blk { height: 140px; background: var(--gold); } .podium .p2 .blk { height: 100px; background: #9aa4a0; } .podium .p3 .blk { height: 72px; background: #b7835a; }
+  .statusdot { width: 9px; height: 9px; border-radius: 50%; background: var(--good); display: inline-block; }
+  .statusdot.off { background: var(--bad); }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 12px; z-index: 60; font-size: 15px; max-width: 90vw; }
+</style>
+</head>
+<body>
+
+<!-- ============ Home: guest or admin ============ -->
+<section id="s-home" class="wrap hide">
+  <div class="hero">
+    <div class="mark">ج</div>
+    <h1>جاوبها</h1>
+    <p>مسابقة أسئلة مباشرة — امسح الرمز وتنافس مع أصحابك</p>
+  </div>
+  <div id="home-local" class="banner hide"></div>
+  <div id="home-join" class="banner join hide"></div>
+  <div class="card">
+    <h2>ادخل كضيف</h2>
+    <label class="f" for="guest-name">اسمك (يظهر للاعبين)</label>
+    <input id="guest-name" type="text" maxlength="30" autocomplete="nickname" placeholder="مثلًا: أحمد">
+    <div style="height:12px"></div>
+    <button class="btn block big" data-act="guest">متابعة كضيف</button>
+    <div class="err" id="guest-err"></div>
+  </div>
+  <div class="or">أو</div>
+  <div class="card">
+    <h2>دخول المشرف</h2>
+    <p class="muted small" style="margin:0">المشرف يضيف الأسئلة والأجوبة ويفتح الغرف.</p>
+    <label class="f" for="admin-pw">كلمة السر</label>
+    <input id="admin-pw" type="password" autocomplete="current-password">
+    <div style="height:12px"></div>
+    <button class="btn block ghost" data-act="admin-login">دخول</button>
+    <div class="err" id="admin-err"></div>
+  </div>
+</section>
+
+<!-- ============ Guest ============ -->
+<section id="s-guest" class="wrap hide">
+  <header class="bar">
+    <span class="logo">جاوبها</span><span class="sp"></span>
+    <span class="who">مرحبًا، <b id="guest-hello"></b></span>
+    <button class="link small" data-act="logout">خروج</button>
+  </header>
+  <div class="card">
+    <h2>انضم إلى غرفة</h2>
+    <p class="muted small" style="margin:0 0 8px">امسح رمز QR الظاهر عند المضيف بكاميرا الهاتف، أو اكتب رمز الغرفة:</p>
+    <input id="join-code" class="code-in" type="text" maxlength="5" placeholder="•••••" autocomplete="off" autocapitalize="characters">
+    <div style="height:12px"></div>
+    <button class="btn block big" data-act="join">انضم</button>
+    <div class="err" id="join-err"></div>
+  </div>
+  <div class="card">
+    <h2>أنشئ غرفة وتحدَّ أصحابك</h2>
+    <div id="create-form-guest"></div>
+    <div style="height:12px"></div>
+    <button class="btn block gold" data-act="create-guest">أنشئ الغرفة</button>
+    <div class="err" id="create-guest-err"></div>
+  </div>
+</section>
+
+<!-- ============ Admin ============ -->
+<section id="s-admin" class="wrap hide">
+  <header class="bar">
+    <span class="logo">جاوبها</span><span class="pill">المشرف</span><span class="sp"></span>
+    <button class="link small" data-act="logout">خروج</button>
+  </header>
+  <div class="tabs">
+    <button data-tab="q" class="on">الأسئلة</button>
+    <button data-tab="room">غرفة جديدة</button>
+  </div>
+  <div id="tab-q">
+    <div class="card">
+      <div class="row">
+        <select id="q-filter"></select>
+        <button class="btn" style="flex:none" data-act="q-new">＋ سؤال جديد</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <span class="count" id="q-count"></span>
+        <button class="link small" style="flex:none" data-act="q-import">استيراد عدة أسئلة دفعة واحدة</button>
+      </div>
+    </div>
+    <div id="q-list"></div>
+  </div>
+  <div id="tab-room" class="hide">
+    <div class="card">
+      <h2>غرفة جديدة</h2>
+      <label class="f" for="room-title">اسم المسابقة</label>
+      <input id="room-title" type="text" maxlength="60" placeholder="جاوبها">
+      <div id="create-form-admin"></div>
+      <label class="row small" style="margin-top:12px; gap:8px; cursor:pointer">
+        <input id="room-play" type="checkbox" style="flex:none; width:20px; height:20px">
+        <span>أشارك في اللعب أيضًا (وإلا تكون شاشتك شاشة العرض)</span>
+      </label>
+      <div id="room-play-name" class="hide">
+        <label class="f" for="room-name">اسمك في اللعب</label>
+        <input id="room-name" type="text" maxlength="30">
+      </div>
+      <div style="height:14px"></div>
+      <button class="btn block big gold" data-act="create-admin">افتح الغرفة واعرض رمز QR</button>
+      <div class="err" id="create-admin-err"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ A room (lobby → game → results) ============ -->
+<section id="s-room" class="wrap hide">
+  <div class="room-top">
+    <span class="t" id="room-title-top"></span><span class="sp" style="flex:1"></span>
+    <span class="statusdot" id="net-dot" title="الاتصال"></span>
+    <span class="pill score hide" id="my-score"></span>
+  </div>
+  <div id="room-body"></div>
+</section>
+
+<!-- Question editor -->
+<div id="editor" class="overlay hide">
+  <div class="card">
+    <h2 id="ed-title">سؤال جديد</h2>
+    <label class="f" for="ed-cat">المجموعة (التصنيف)</label>
+    <input id="ed-cat" type="text" list="cat-list" maxlength="60" placeholder="مثلًا: القرآن الكريم">
+    <datalist id="cat-list"></datalist>
+    <label class="f" for="ed-q">السؤال</label>
+    <textarea id="ed-q" maxlength="500"></textarea>
+    <label class="f">الخيارات — اختر الدائرة بجانب الإجابة الصحيحة (خياران على الأقل)</label>
+    <div id="ed-choices"></div>
+    <div class="err" id="ed-err"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" data-act="ed-save">حفظ</button>
+      <button class="btn ghost" data-act="ed-close">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bulk import -->
+<div id="importer" class="overlay hide">
+  <div class="card">
+    <h2>استيراد أسئلة</h2>
+    <p class="muted small" style="margin:0 0 8px">
+      اكتب كل سؤال في سطر، ثم خياراته كل خيار في سطر، وضع <b>*</b> قبل الإجابة الصحيحة.
+      اترك سطرًا فارغًا بين الأسئلة. مثال:
+    </p>
+    <pre class="small" style="background:#f1ecdf;padding:10px;border-radius:10px;margin:0 0 8px;white-space:pre-wrap">كم عدد أجزاء القرآن الكريم؟
+٢٠
+*٣٠
+٦٠
+
+ما أطول سورة؟
+*البقرة
+آل عمران</pre>
+    <label class="f" for="im-cat">المجموعة لهذه الأسئلة</label>
+    <input id="im-cat" type="text" list="cat-list" maxlength="60">
+    <label class="f" for="im-text">الأسئلة</label>
+    <textarea id="im-text" style="min-height:200px"></textarea>
+    <div class="err" id="im-err"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" data-act="im-save">استيراد</button>
+      <button class="btn ghost" data-act="im-close">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="qrcode.js"></script>
+<script src="apps-script.js"></script>
+<script>
+"use strict";
+const API = (window.JAWEBHA_API || "").trim();
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const SHAPES = ["▲", "◆", "●", "■"];
+const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+
+// ---------- Talking to the server ----------------------------------------------------------
+// No server link set: the same rules run here, saved in this browser (other tabs see it too).
+const localEnv = {
+  now: () => Date.now(),
+  password: () => localStorage.getItem("jw.local.pw") || "",
+  loadQuestions() {
+    const s = localStorage.getItem("jw.local.q");
+    if (s) return JSON.parse(s);
+    const list = Jawebha.SAMPLE.map((q, i) => Object.assign({ id: "s" + (i + 1) }, q));
+    localStorage.setItem("jw.local.q", JSON.stringify(list));
+    return list;
+  },
+  saveQuestion(q) {
+    const list = localEnv.loadQuestions();
+    const i = q.id ? list.findIndex(x => x.id === q.id) : -1;
+    if (i >= 0) list[i] = q; else { q.id = "q" + Date.now().toString(36) + Jawebha.randomId(3); list.push(q); }
+    localStorage.setItem("jw.local.q", JSON.stringify(list));
+    return q;
+  },
+  deleteQuestion(id) { localStorage.setItem("jw.local.q", JSON.stringify(localEnv.loadQuestions().filter(x => x.id !== id))); },
+  getLobby(code) { const s = localStorage.getItem("jw.local.L:" + code); return s ? JSON.parse(s) : null; },
+  putLobby(L) { localStorage.setItem("jw.local.L:" + L.code, JSON.stringify(L)); },
+  withLock: fn => fn()
+};
+
+let clockOffset = 0, bestRtt = Infinity, rttAt = 0;   // server time = Date.now() + clockOffset
+async function api(body) {
+  let res;
+  if (!API) {
+    res = JSON.parse(JSON.stringify(Jawebha.handle(JSON.parse(JSON.stringify(body)), localEnv)));
+  } else {
+    const t0 = Date.now();
+    const r = await fetch(API, { method: "POST", body: JSON.stringify(body) });   // text/plain: no CORS pre-flight
+    res = await r.json();
+    const t1 = Date.now(), rtt = t1 - t0;
+    // Keep the estimate from the fastest round trip (the most precise), refreshed every minute.
+    if (res && res.now && (rtt <= bestRtt || t1 - rttAt > 60000)) { bestRtt = rtt; rttAt = t1; clockOffset = res.now - (t0 + t1) / 2; }
+  }
+  if (!res || !res.ok) throw new Error((res && res.error) || "تعذّر الاتصال");
+  return res;
+}
+const serverNow = () => Date.now() + clockOffset;
+
+// ---------- Who is using this phone --------------------------------------------------------
+const me = {
+  get name() { return localStorage.getItem("jw.name") || ""; },
+  set name(v) { v ? localStorage.setItem("jw.name", v) : localStorage.removeItem("jw.name"); },
+  get admin() { return sessionStorage.getItem("jw.admin") || ""; },
+  set admin(v) { v ? sessionStorage.setItem("jw.admin", v) : sessionStorage.removeItem("jw.admin"); },
+  get room() { try { return JSON.parse(sessionStorage.getItem("jw.room")) || null; } catch (e) { return null; } },
+  set room(v) { v ? sessionStorage.setItem("jw.room", JSON.stringify(v)) : sessionStorage.removeItem("jw.room"); }
+};
+
+function show(id) {
+  for (const s of document.querySelectorAll("body > section")) s.classList.toggle("hide", s.id !== id);
+  document.body.dataset.screen = id;
+  window.scrollTo(0, 0);
+}
+function toast(msg, ms) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => t.remove(), ms || 2600);
+}
+async function busy(btn, fn, errEl) {
+  if (errEl) errEl.textContent = "";
+  if (btn) btn.disabled = true;
+  try { await fn(); }
+  catch (e) { if (errEl) errEl.textContent = e.message; else toast(e.message); }
+  finally { if (btn) btn.disabled = false; }
+}
+
+// ---------- Room creation form (guest and admin) -------------------------------------------
+let categories = [];
+async function loadCategories() {
+  try { categories = (await api({ action: "categories" })).categories; } catch (e) { categories = []; }
+  for (const id of ["create-form-guest", "create-form-admin"]) {
+    const box = $(id), prev = box.querySelector("select") ? readCreateForm(id) : null;
+    box.innerHTML = `
+      <label class="f">مجموعة الأسئلة</label>
+      <select data-k="cat"><option value="">كل الأسئلة (${AR(categories.reduce((n, c) => n + c.count, 0))})</option>
+        ${categories.map(c => `<option value="${esc(c.name)}">${esc(c.name)} (${AR(c.count)})</option>`).join("")}</select>
+      <div class="row">
+        <div><label class="f">عدد الأسئلة</label><select data-k="count">${[5, 10, 15, 20, 30].map(n => `<option value="${n}"${n === 10 ? " selected" : ""}>${AR(n)}</option>`).join("")}</select></div>
+        <div><label class="f">وقت كل سؤال</label><select data-k="seconds">${[10, 15, 20, 30, 45, 60].map(n => `<option value="${n}"${n === 20 ? " selected" : ""}>${AR(n)} ثانية</option>`).join("")}</select></div>
+      </div>`;
+    if (prev) for (const k in prev) { const el = box.querySelector(`[data-k=${k}]`); if (el && [...el.options].some(o => o.value === String(prev[k]))) el.value = prev[k]; }
+  }
+}
+function readCreateForm(id) {
+  const o = {};
+  for (const el of $(id).querySelectorAll("[data-k]")) o[el.dataset.k] = el.value;
+  return o;
+}
+
+// ---------- Home / guest / admin ------------------------------------------------------------
+let pendingJoin = "";   // the room code from a scanned QR (…/jawebha/?join=CODE)
+
+function goHome() {
+  show("s-home");
+  $("guest-name").value = me.name;
+  $("home-join").classList.toggle("hide", !pendingJoin);
+  $("home-join").innerHTML = pendingJoin ? `اكتب اسمك وستنضم مباشرة إلى الغرفة <b dir="ltr">${esc(pendingJoin)}</b>` : "";
+  const loc = $("home-local");
+  loc.classList.toggle("hide", !!API);
+  if (!API) loc.innerHTML = "وضع التجربة: لم يُضبط خادم اللعبة بعد (jawebha/config.js)، فكل شيء يعمل على هذا المتصفح فقط — افتح عدة نوافذ لتجربة اللعب." +
+    (localEnv.password() ? "" : "<br>كلمة سر المشرف: اكتب أي كلمة سر الآن وستُحفظ لهذا المتصفح.");
+  setTimeout(() => (pendingJoin ? $("guest-name") : null)?.focus(), 50);
+}
+function goGuest() {
+  show("s-guest");
+  $("guest-hello").textContent = me.name;
+  loadCategories();
+}
+function goAdmin() {
+  show("s-admin");
+  setTab("q");
+  loadQuestions();
+  loadCategories();
+}
+
+async function guestContinue(btn) {
+  const name = $("guest-name").value.replace(/\s+/g, " ").trim();
+  if (!name) { $("guest-err").textContent = "اكتب اسمك"; $("guest-name").focus(); return; }
+  me.name = name;
+  if (pendingJoin) await busy(btn, () => joinRoom(pendingJoin), $("guest-err"));
+  else goGuest();
+}
+async function adminLogin(btn) {
+  const pw = $("admin-pw").value;
+  if (!pw) { $("admin-err").textContent = "اكتب كلمة السر"; return; }
+  if (!API && !localEnv.password()) localStorage.setItem("jw.local.pw", pw);
+  await busy(btn, async () => {
+    await api({ action: "login", password: pw });
+    me.admin = pw; $("admin-pw").value = "";
+    goAdmin();
+  }, $("admin-err"));
+}
+function logout() {
+  me.admin = ""; me.name = ""; pendingJoin = "";
+  goHome();
+}
+
+async function joinRoom(code) {
+  code = String(code || "").trim().toUpperCase();
+  if (!code) throw new Error("اكتب رمز الغرفة");
+  const old = me.room && me.room.code === code ? me.room : {};
+  const r = await api({ action: "join", code, name: me.name, playerId: old.playerId, secret: old.secret });
+  me.room = { code: r.code, playerId: r.playerId, secret: r.secret, hostKey: old.hostKey };
+  pendingJoin = "";
+  enterRoom();
+}
+async function createRoom(asAdmin, btn) {
+  const f = readCreateForm(asAdmin ? "create-form-admin" : "create-form-guest");
+  const body = { action: "create", cat: f.cat, count: f.count, seconds: f.seconds };
+  if (asAdmin) {
+    body.password = me.admin; body.title = $("room-title").value;
+    body.play = $("room-play").checked;
+    body.name = body.play ? $("room-name").value.trim() : "";
+    if (body.play && !body.name) throw new Error("اكتب اسمك في اللعب");
+  } else body.name = me.name;
+  const r = await api(body);
+  me.room = { code: r.code, hostKey: r.hostKey, playerId: r.playerId, secret: r.secret };
+  enterRoom();
+}
+
+// ---------- Admin: questions ----------------------------------------------------------------
+let questions = [], editing = null;
+function setTab(t) {
+  for (const b of document.querySelectorAll(".tabs button")) b.classList.toggle("on", b.dataset.tab === t);
+  $("tab-q").classList.toggle("hide", t !== "q");
+  $("tab-room").classList.toggle("hide", t !== "room");
+}
+async function loadQuestions() {
+  $("q-list").innerHTML = `<div class="center muted"><span class="wait"><i></i><i></i><i></i></span></div>`;
+  try { questions = (await api({ action: "questions", password: me.admin })).questions; }
+  catch (e) { $("q-list").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  renderQuestions();
+}
+function renderQuestions() {
+  const cats = [...new Set(questions.map(q => q.cat))].sort();
+  const f = $("q-filter"), cur = f.value;
+  f.innerHTML = `<option value="">كل المجموعات</option>` + cats.map(c => `<option>${esc(c)}</option>`).join("");
+  if (cats.includes(cur)) f.value = cur;
+  $("cat-list").innerHTML = cats.map(c => `<option value="${esc(c)}">`).join("");
+  const list = questions.filter(q => !f.value || q.cat === f.value);
+  $("q-count").textContent = `${AR(list.length)} سؤال`;
+  $("q-list").innerHTML = list.length ? list.map(q => `
+    <div class="qitem">
+      <span class="cat">${esc(q.cat)}</span>
+      <div class="qt">${esc(q.q)}</div>
+      <ul>${q.c.map((c, i) => `<li class="${i === q.a ? "ok" : ""}">${esc(c)}</li>`).join("")}</ul>
+      <div class="row" style="justify-content:flex-start">
+        <button class="btn ghost" style="flex:none;padding:6px 14px" data-act="q-edit" data-id="${esc(q.id)}">تعديل</button>
+        <button class="btn danger" style="flex:none;padding:6px 14px" data-act="q-del" data-id="${esc(q.id)}">حذف</button>
+      </div>
+    </div>`).join("") : `<div class="card center muted">لا توجد أسئلة بعد — اضغط «＋ سؤال جديد».</div>`;
+}
+function openEditor(q) {
+  editing = q || null;
+  $("ed-title").textContent = q ? "تعديل السؤال" : "سؤال جديد";
+  $("ed-cat").value = q ? q.cat : ($("q-filter").value || (questions[0] && questions[0].cat) || "");
+  $("ed-q").value = q ? q.q : "";
+  const c = q ? q.c.concat(["", "", "", ""]).slice(0, 4) : ["", "", "", ""];
+  $("ed-choices").innerHTML = c.map((s, i) => `
+    <div class="choice-edit">
+      <input type="radio" name="ed-a" value="${i}" ${q && q.a === i ? "checked" : ""} aria-label="الإجابة الصحيحة">
+      <span class="dot" style="background:var(--c${i})"></span>
+      <input type="text" maxlength="200" data-ch="${i}" value="${esc(s)}" placeholder="الخيار ${AR(i + 1)}${i > 1 ? " (اختياري)" : ""}">
+    </div>`).join("");
+  $("ed-err").textContent = "";
+  $("editor").classList.remove("hide");
+  setTimeout(() => $(q ? "ed-q" : ($("ed-cat").value ? "ed-q" : "ed-cat")).focus(), 30);
+}
+async function saveEditor(btn) {
+  const raw = [...document.querySelectorAll("#ed-choices [data-ch]")].map(i => i.value.trim());
+  const picked = document.querySelector("#ed-choices input[type=radio]:checked");
+  if (picked && !raw[+picked.value]) { $("ed-err").textContent = "الإجابة الصحيحة المختارة فارغة"; return; }
+  // Drop empty choices and move the right answer with them.
+  const c = [], a = picked ? raw.slice(0, +picked.value).filter(Boolean).length : -1;
+  raw.forEach(s => s && c.push(s));
+  const q = { id: editing ? editing.id : "", cat: $("ed-cat").value, q: $("ed-q").value, c, a };
+  await busy(btn, async () => {
+    const r = await api({ action: "saveQuestion", password: me.admin, question: q });
+    const i = questions.findIndex(x => x.id === r.question.id);
+    if (i >= 0) questions[i] = r.question; else questions.push(r.question);
+    $("editor").classList.add("hide");
+    renderQuestions(); loadCategories();
+    toast("حُفظ السؤال");
+  }, $("ed-err"));
+}
+async function deleteQuestion(id, btn) {
+  const q = questions.find(x => x.id === id);
+  if (!q || !confirm("حذف هذا السؤال؟\n\n" + q.q)) return;
+  await busy(btn, async () => {
+    await api({ action: "deleteQuestion", password: me.admin, id });
+    questions = questions.filter(x => x.id !== id);
+    renderQuestions(); loadCategories();
+  });
+}
+function parseImport(text, cat) {
+  const out = [];
+  for (const block of text.split(/\n\s*\n/)) {
+    const lines = block.split("\n").map(s => s.trim()).filter(Boolean);
+    if (!lines.length) continue;
+    const q = lines[0].replace(/^\d+\s*[-.)]\s*/, ""), c = [];
+    let a = -1;
+    for (const l of lines.slice(1)) {
+      let s = l.replace(/^[-–•]\s*/, "");
+      if (/^[*✓]/.test(s)) { a = c.length; s = s.replace(/^[*✓]\s*/, ""); }
+      if (s) c.push(s);
+    }
+    if (c.length > 4) throw new Error(`«${q}»: أربعة خيارات على الأكثر`);
+    if (c.length < 2) throw new Error(`«${q}»: يحتاج خيارين على الأقل`);
+    if (a < 0) throw new Error(`«${q}»: ضع * قبل الإجابة الصحيحة`);
+    out.push({ cat, q, c, a });
+  }
+  if (!out.length) throw new Error("لم أجد أسئلة في النص");
+  return out;
+}
+async function saveImport(btn) {
+  await busy(btn, async () => {
+    const list = parseImport($("im-text").value, $("im-cat").value.trim() || "عام");
+    for (let i = 0; i < list.length; i++) {
+      btn.textContent = `جارٍ الحفظ ${AR(i + 1)} / ${AR(list.length)}`;
+      const r = await api({ action: "saveQuestion", password: me.admin, question: list[i] });
+      questions.push(r.question);
+    }
+    $("importer").classList.add("hide"); $("im-text").value = "";
+    renderQuestions(); loadCategories();
+    toast(`أُضيف ${AR(list.length)} سؤال`);
+  }, $("im-err"));
+  btn.textContent = "استيراد";
+}
+
+// ---------- The room: polling and drawing ---------------------------------------------------
+let st = null, polling = 0, lastHtml = "", ticker = 0, netOk = true, pending = {};
+
+function enterRoom() {
+  const r = me.room;
+  if (!r) return;
+  history.replaceState(null, "", location.pathname);   // a refresh resumes the room, not the QR link
+  show("s-room");
+  st = null; lastHtml = ""; pending = {};
+  $("room-body").innerHTML = `<div class="center muted" style="padding:40px"><span class="wait"><i></i><i></i><i></i></span></div>`;
+  const my = ++polling;
+  (async function loop() {
+    while (my === polling) {
+      await refresh(my);
+      const fast = st && st.status === "playing";
+      await new Promise(res => setTimeout(res, API ? (fast ? 1000 : 2000) : 400));
+    }
+  })();
+  clearInterval(ticker);
+  ticker = setInterval(draw, 200);
+}
+async function refresh(my) {
+  const r = me.room;
+  if (!r) return;
+  try {
+    const s = await api({ action: "state", code: r.code, playerId: r.playerId, secret: r.secret, hostKey: r.hostKey });
+    if (my !== polling) return;
+    st = s; netOk = true; draw();
+  } catch (e) {
+    if (my !== polling) return;
+    netOk = false;
+    if (/لا توجد غرفة/.test(e.message)) { toast(e.message, 4000); leaveRoom(true); }
+    else draw();
+  }
+}
+function leaveRoom(silent) {
+  const r = me.room;
+  polling++; clearInterval(ticker);
+  if (r && r.playerId && !silent) api({ action: "leave", code: r.code, playerId: r.playerId, secret: r.secret }).catch(() => {});
+  me.room = null; st = null;
+  if (me.admin) goAdmin(); else if (me.name) goGuest(); else goHome();
+}
+function joinUrl(code) { return location.origin + location.pathname.replace(/index\.html$/, "") + "?join=" + code; }
+const qrMemo = {};
+function qrSvg(text) {
+  if (!qrMemo[text]) { const q = qrcode(0, "M"); q.addData(text); q.make(); qrMemo[text] = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
+  return qrMemo[text];
+}
+
+// What is on screen now: follows the clock between two answers from the server.
+function now() {
+  if (!st) return null;
+  const t = serverNow();
+  const g = Jawebha.advance({ status: st.status, qIndex: st.qIndex, qStart: st.qStart, earlyAt: st.earlyAt, seconds: st.seconds, total: st.total }, t);
+  const ph = Jawebha.phase(g, t);
+  const same = g.qIndex === st.qIndex;
+  return {
+    t, g, ph, same,
+    question: same ? st.question : (g.qIndex === st.qIndex + 1 ? st.next : null),
+    reveal: same ? st.reveal : null,
+    mine: same ? (st.myAnswer || pending[g.qIndex]) : pending[g.qIndex],
+    answered: same ? st.answered : 0
+  };
+}
+
+function draw() {
+  if (document.body.dataset.screen !== "s-room" || !st) return;
+  const v = now(), isHost = st.isHost, player = !!st.me;
+  $("room-title-top").textContent = st.title;
+  $("net-dot").classList.toggle("off", !netOk);
+  $("my-score").classList.toggle("hide", !player || st.status === "waiting");
+  if (player) $("my-score").textContent = `${AR(st.me.score)} نقطة`;
+  let html;
+  if (v.g.status === "waiting") html = drawLobby();
+  else if (v.g.status === "finished") html = drawFinal();
+  else if (v.ph.name === "countdown") html = `<div class="countdown" data-count="${v.ph.ends}"></div><p class="center muted">استعد… ${v.g.qIndex === 0 ? "المسابقة تبدأ" : ""}</p>`;
+  else if (v.ph.name === "question") html = drawQuestion(v);
+  else html = drawReveal(v);
+  if (html !== lastHtml) { $("room-body").innerHTML = html; lastHtml = html; }
+  tick();
+}
+function tick() {
+  const t = serverNow();
+  for (const el of document.querySelectorAll("[data-count]")) {
+    el.textContent = AR(Math.max(1, Math.ceil((+el.dataset.count - t) / 1000)));
+  }
+  for (const el of document.querySelectorAll("[data-ends]")) {
+    const left = Math.max(0, +el.dataset.ends - t), total = +el.dataset.total;
+    const bar = el.querySelector(".timer > div");
+    if (bar) { bar.style.width = (100 * left / total).toFixed(1) + "%"; el.querySelector(".timer").classList.toggle("low", left < 5000); }
+    const s = el.querySelector(".secs");
+    if (s) s.textContent = AR(Math.ceil(left / 1000));
+  }
+}
+
+function drawLobby() {
+  const url = joinUrl(st.code), isHost = st.isHost;
+  const people = st.players.filter(p => !p.left);
+  return `
+  <div class="lobby ${isHost ? "host" : ""}">
+    <div class="card qrbox">
+      <div class="muted small">امسح للانضمام</div>
+      <div class="qr">${qrSvg(url)}</div>
+      <div class="muted small" style="margin-top:8px">أو ادخل جاوبها واكتب الرمز</div>
+      <div class="bigcode">${esc(st.code)}</div>
+      <div class="joinurl">${esc(url)}</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost" data-act="share">مشاركة الرابط</button>
+      </div>
+      ${API ? "" : `<div class="banner small" style="margin:10px 0 0">وضع التجربة: الرمز يعمل في هذا المتصفح فقط.</div>`}
+    </div>
+    <div class="card">
+      <h2>اللاعبون (${AR(people.length)})</h2>
+      ${people.length ? `<div class="chips">${people.map(p => `<span class="chip ${st.me && st.me.id === p.id ? "me" : ""}">${esc(p.name)}</span>`).join("")}</div>`
+        : `<p class="muted">لم ينضم أحد بعد…</p>`}
+      <p class="muted small" style="margin:14px 0 0">${AR(st.total)} سؤال · ${AR(st.seconds)} ثانية لكل سؤال${st.cat ? " · " + esc(st.cat) : ""}${st.round > 1 ? ` · الجولة ${AR(st.round)}` : ""}</p>
+      <div style="height:14px"></div>
+      ${isHost
+        ? `<button class="btn block big gold" data-act="start" ${people.length ? "" : "disabled"}>ابدأ المسابقة</button>`
+        : `<div class="center" style="padding:10px 0"><span class="wait"><i></i><i></i><i></i></span><div class="muted">أنت في الغرفة باسم <b>${esc(st.me ? st.me.name : "")}</b> — بانتظار المضيف ليبدأ</div></div>`}
+      <div style="height:10px"></div>
+      <button class="btn block ghost" data-act="leave">${isHost ? "إغلاق الغرفة" : "خروج من الغرفة"}</button>
+    </div>
+  </div>`;
+}
+
+function timerHtml(v) {
+  return `<div data-ends="${v.ph.ends}" data-total="${st.seconds * 1000}">
+      <div class="timer-row"><span>السؤال ${AR(v.g.qIndex + 1)} من ${AR(st.total)}</span><span><b class="secs"></b> ث</span></div>
+      <div class="timer"><div></div></div></div>`;
+}
+function choicesHtml(v, mode) {   // mode: "play" | "locked" | "show" | "reveal"
+  const q = v.question;
+  return `<div class="choices">${q.c.map((c, i) => {
+    let cls = "ch k" + i;
+    if (mode === "locked") cls += v.mine && v.mine.c === i ? " picked" : " dim";
+    if (mode === "reveal") cls += (i === v.reveal.a ? " right" : " dim") + (v.mine && v.mine.c === i ? " picked" : "");
+    const n = mode === "reveal" ? `<span class="n">${AR(v.reveal.counts[i])}</span>` : "";
+    return `<button class="${cls}" ${mode === "play" ? `data-act="answer" data-c="${i}"` : "disabled"}><span class="shape">${SHAPES[i]}</span><span>${esc(c)}</span>${n}</button>`;
+  }).join("")}</div>`;
+}
+function drawQuestion(v) {
+  if (!v.question) return `${timerHtml(v)}<div class="center muted" style="padding:40px"><span class="wait"><i></i><i></i><i></i></span></div>`;
+  const player = !!st.me;
+  let below = "";
+  if (player && v.mine) below = `<p class="center" style="margin-top:16px"><b>تم استلام إجابتك</b> <span class="muted">— بانتظار البقية</span></p>`;
+  if (st.isHost) below += `<div class="row" style="margin-top:16px"><span class="muted center">أجاب ${AR(v.answered || 0)} من ${AR(st.active || 0)}</span>
+      <button class="btn ghost" style="flex:none" data-act="skip">أظهر الإجابة الآن</button></div>`;
+  return `${timerHtml(v)}<div class="qtext">${esc(v.question.q)}</div>${choicesHtml(v, player ? (v.mine ? "locked" : "play") : "show")}${below}`;
+}
+function boardHtml(list, limit) {
+  const myId = st.me && st.me.id;
+  let rows = list.slice(0, limit);
+  const mine = list.find(p => p.id === myId);
+  if (mine && !rows.includes(mine)) rows = rows.concat([mine]);
+  return `<ol class="board">${rows.map(p => `<li class="r${p.rank} ${p.id === myId ? "me" : ""}"><span class="rk">${AR(p.rank)}</span><span class="nm">${esc(p.name)}</span><span class="sc">${AR(p.score)}</span></li>`).join("")}</ol>`;
+}
+function drawReveal(v) {
+  if (!v.question) return `<div class="center muted" style="padding:40px"><span class="wait"><i></i><i></i><i></i></span></div>`;
+  if (!v.reveal) return `<div class="qtext">${esc(v.question.q)}</div><p class="center"><b>انتهى الوقت!</b> <span class="wait"><i></i><i></i><i></i></span></p>`;
+  let res = "";
+  if (st.me) {
+    const m = st.myAnswer, mineLine = `ترتيبك: ${AR(st.me.rank)} — مجموعك: ${AR(st.me.score)} نقطة`;
+    res = !m ? `<div class="result none">لم تُجب<small>${mineLine}</small></div>`
+      : m.ok ? `<div class="result ok">✓ إجابة صحيحة  +${AR(m.pts)}<small>${mineLine}</small></div>`
+      : `<div class="result no">✗ إجابة خاطئة<small>${mineLine}</small></div>`;
+  }
+  const last = v.g.qIndex >= st.total - 1;
+  return `<div class="timer-row"><span>السؤال ${AR(v.g.qIndex + 1)} من ${AR(st.total)}</span><span>${last ? "النتيجة النهائية بعد" : "التالي بعد"} <b data-count="${v.ph.ends}"></b> ث</span></div>
+    <div class="qtext">${esc(v.question.q)}</div>${choicesHtml(v, "reveal")}${res}
+    <div class="card" style="margin-top:16px"><h2>الترتيب</h2>${boardHtml(st.players, 5)}</div>`;
+}
+function drawFinal() {
+  const p = st.players, top = [p[1], p[0], p[2]];
+  const podium = `<div class="podium">${top.map((x, i) => x ? `<div class="p p${[2, 1, 3][i]}"><div class="nm">${esc(x.name)}</div><div class="sc">${AR(x.score)} نقطة</div><div class="blk">${AR(x.rank)}</div></div>` : `<div class="p"></div>`).join("")}</div>`;
+  let mine = "";
+  if (st.me) mine = `<div class="result ${st.me.rank === 1 ? "ok" : "none"}">${st.me.rank === 1 ? "🏆 أنت الفائز!" : `ترتيبك ${AR(st.me.rank)} من ${AR(p.length)}`}<small>${AR(st.me.score)} نقطة</small></div>`;
+  return `<h2 class="center" style="margin:6px 0 0">النتيجة النهائية</h2>${podium}${mine}
+    <div class="card">${boardHtml(p, 100)}</div>
+    ${st.isHost ? `<button class="btn block big gold" data-act="again">جولة جديدة بنفس اللاعبين</button><div style="height:10px"></div>` : `<p class="center muted small">إذا بدأ المضيف جولة جديدة ستنتقل إليها تلقائيًا.</p>`}
+    <button class="btn block ghost" data-act="leave">خروج</button>`;
+}
+
+async function sendAnswer(c, btn) {
+  const v = now(), r = me.room;
+  if (!v || v.ph.name !== "question" || v.mine) return;
+  const qIndex = v.g.qIndex;
+  pending[qIndex] = { c };   // show it as chosen at once
+  draw();
+  try {
+    const res = await api({ action: "answer", code: r.code, playerId: r.playerId, secret: r.secret, qIndex, choice: c });
+    pending[qIndex] = res.answer;
+  } catch (e) {
+    delete pending[qIndex];
+    toast(e.message);
+  }
+  refresh(polling);
+}
+async function hostAction(action, btn) {
+  const r = me.room;
+  await busy(btn, async () => {
+    st = await api({ action, code: r.code, hostKey: r.hostKey, playerId: r.playerId, secret: r.secret });
+    if (action === "again") pending = {};
+    draw();
+  });
+}
+async function share() {
+  const url = joinUrl(st.code);
+  if (navigator.share) { try { await navigator.share({ title: "جاوبها", text: `انضم إلى «${st.title}» — الرمز ${st.code}`, url }); return; } catch (e) { return; } }
+  try { await navigator.clipboard.writeText(url); toast("نُسخ الرابط"); } catch (e) { prompt("انسخ الرابط:", url); }
+}
+
+// ---------- Clicks ------------------------------------------------------------------------
+document.addEventListener("click", e => {
+  const tab = e.target.closest("[data-tab]");
+  if (tab) { setTab(tab.dataset.tab); return; }
+  const b = e.target.closest("[data-act]");
+  if (!b || b.disabled) return;
+  const act = b.dataset.act;
+  switch (act) {
+    case "guest": guestContinue(b); break;
+    case "admin-login": adminLogin(b); break;
+    case "logout": logout(); break;
+    case "join": busy(b, () => joinRoom($("join-code").value), $("join-err")); break;
+    case "create-guest": busy(b, () => createRoom(false, b), $("create-guest-err")); break;
+    case "create-admin": busy(b, () => createRoom(true, b), $("create-admin-err")); break;
+    case "q-new": openEditor(null); break;
+    case "q-edit": openEditor(questions.find(q => q.id === b.dataset.id)); break;
+    case "q-del": deleteQuestion(b.dataset.id, b); break;
+    case "ed-save": saveEditor(b); break;
+    case "ed-close": $("editor").classList.add("hide"); break;
+    case "q-import": $("im-cat").value = $("q-filter").value; $("im-err").textContent = ""; $("importer").classList.remove("hide"); break;
+    case "im-save": saveImport(b); break;
+    case "im-close": $("importer").classList.add("hide"); break;
+    case "start": case "skip": case "again": hostAction(act, b); break;
+    case "answer": sendAnswer(+b.dataset.c, b); break;
+    case "share": share(); break;
+    case "leave":
+      if (st && st.isHost && st.status !== "finished" && !confirm("إغلاق الغرفة والخروج؟ لن تستطيع التحكم بها بعد ذلك.")) return;
+      leaveRoom(); break;
+  }
+});
+$("q-filter").addEventListener("change", renderQuestions);
+$("room-play").addEventListener("change", () => {
+  $("room-play-name").classList.toggle("hide", !$("room-play").checked);
+  if ($("room-play").checked && !$("room-name").value) $("room-name").value = me.name;
+});
+$("join-code").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
+for (const [input, act] of [["guest-name", "guest"], ["admin-pw", "admin-login"], ["join-code", "join"]])
+  $(input).addEventListener("keydown", e => { if (e.key === "Enter") document.querySelector(`[data-act="${act}"]`).click(); });
+for (const id of ["editor", "importer"]) $(id).addEventListener("click", e => { if (e.target.id === id) $(id).classList.add("hide"); });
+window.addEventListener("storage", e => { if (!API && e.key && e.key.startsWith("jw.local.L:")) refresh(polling); });
+
+// ---------- Start -------------------------------------------------------------------------
+(function start() {
+  const q = new URLSearchParams(location.search);
+  pendingJoin = (q.get("join") || q.get("room") || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const r = me.room;
+  if (pendingJoin && r && r.code === pendingJoin) return enterRoom();       // scanned again: same room
+  if (pendingJoin && me.name && !me.admin) {                                // scanned: straight into the room
+    show("s-home");
+    joinRoom(pendingJoin).catch(e => { goHome(); $("guest-err").textContent = e.message; });
+    return;
+  }
+  if (pendingJoin) return goHome();                                          // scanned: ask the name first
+  if (r) return enterRoom();
+  if (me.admin) return goAdmin();
+  if (me.name) return goGuest();
+  goHome();
+})();
+</script>
+</body>
+</html>

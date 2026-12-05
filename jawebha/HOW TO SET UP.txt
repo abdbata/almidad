@@ -1,0 +1,74 @@
+جاوبها — مسابقة أسئلة مباشرة
+==============================
+
+ما هي؟
+------
+صفحة: jawebha/index.html   (على الموقع: https://almujamalqareeb.com/jawebha/)
+- الدخول: «متابعة كضيف» باسم فقط، أو «دخول المشرف» بكلمة سر.
+- المشرف: يضيف الأسئلة والأجوبة ويعدّلها ويحذفها (أو يستورد عدة أسئلة دفعة واحدة)،
+  ويفتح غرفة تظهر فيها رمز QR ورمز من ٥ أحرف.
+- من يمسح رمز QR بكاميرا هاتفه يدخل الغرفة مباشرة (يكتب اسمه أول مرة فقط)،
+  ويظهر اسمه عند الجميع. يمكن أيضًا كتابة الرمز يدويًا.
+- الضيف أيضًا يستطيع إنشاء غرفة ليتحدّى أصحابه (ويلعب معهم).
+- المضيف يضغط «ابدأ»: لكل سؤال وقت، الإجابة الأسرع تأخذ نقاطًا أكثر (٥٠٠–١٠٠٠)،
+  ثم تظهر الإجابة الصحيحة والترتيب، وفي النهاية منصة الفائزين. «جولة جديدة» بنفس اللاعبين.
+
+قبل الإعداد (وضع التجربة)
+-------------------------
+دون أي إعداد تعمل اللعبة في متصفح واحد فقط (افتح عدة نوافذ لتجربتها).
+كلمة سر المشرف في هذا الوضع: أول كلمة سر تكتبها تُحفظ لهذا المتصفح.
+ليلعب الناس من هواتفهم يلزم الإعداد التالي (مرة واحدة، حوالي ١٠ دقائق، مجاني):
+
+الإعداد
+-------
+1) افتح https://sheets.new بحساب Google الخاص بك، وسمِّ الجدول مثلًا: جاوبها - الأسئلة
+2) Extensions (الإضافات) ← Apps Script.
+3) احذف كل ما في المحرر، والصق محتوى الملف jawebha/apps-script.js كاملًا، ثم احفظ.
+4) من القائمة أعلى المحرر اختر الدالة  setup  واضغط Run (تشغيل).
+   أول مرة: Review permissions ← حسابك ← Advanced ← Go to ... (unsafe) ← Allow.
+   تظهر في الجدول ورقة questions وفيها ١٠ أسئلة كمثال.
+5) كلمة سر المشرف: في Apps Script اضغط ⚙ Project Settings (إعدادات المشروع) ←
+   في الأسفل Script properties ← Add script property:
+      Property:  ADMIN_PASSWORD
+      Value:     كلمة السر التي تختارها
+   ثم Save script properties.   (كلمة السر لا تُكتب في أي ملف من ملفات الموقع.)
+6) Deploy (نشر) ← New deployment ← ⚙ ← Web app:
+   - Execute as: Me (أنا)
+   - Who has access: Anyone (أي شخص)
+   ثم Deploy، وانسخ «Web app URL» (ينتهي بـ /exec).
+7) افتح الملف jawebha/config.js والصق الرابط بين علامتي التنصيص:
+      window.JAWEBHA_API = "https://script.google.com/macros/s/..../exec";
+   ثم ارفع التعديل إلى الموقع.
+
+الأسئلة
+-------
+- من اللعبة: دخول المشرف ← «＋ سؤال جديد» (٢ إلى ٤ خيارات، واختر الصحيح)،
+  أو «استيراد عدة أسئلة» بالصيغة:
+      السؤال
+      خيار
+      *الخيار الصحيح
+      خيار
+      (سطر فارغ بين الأسئلة)
+- أو مباشرة في جدول Google (ورقة questions): عمود correct هو رقم الخيار الصحيح (١–٤).
+- «المجموعة» (category) تجمع الأسئلة؛ عند فتح غرفة تختار مجموعة أو كل الأسئلة.
+
+أسئلة متوقعة
+-------------
+- كم لاعبًا؟  حتى ٦٠ في الغرفة. الأنسب حتى ٣٠–٤٠ لاعبًا في وقت واحد
+  (حدود Google Apps Script المجانية).
+- كم تبقى الغرفة؟  ٦ ساعات.
+- أغلق اللاعب الصفحة أو أعاد تحميلها؟  يعود إلى الغرفة نفسها بنقاطه.
+- غيّرت apps-script.js لاحقًا؟  الصقه من جديد في Apps Script ثم:
+  Deploy ← Manage deployments ← ✎ ← Version: New version ← Deploy (يبقى الرابط نفسه).
+- غيّرت كلمة السر؟  عدّلها في Script properties فقط، دون نشر جديد.
+
+
+English summary
+---------------
+Jawebha is a live quiz: guests enter with a username only; the admin logs in with a password
+to add/edit questions and open rooms. A room shows a QR code (link …/jawebha/?join=CODE);
+scanning it puts the player straight into the lobby. The host presses Start; faster right
+answers score more; a leaderboard follows each question and a podium ends the game.
+Server: paste jawebha/apps-script.js into the Apps Script of a new Google Sheet, run setup(),
+add Script property ADMIN_PASSWORD, deploy as Web app (Execute as: Me, Anyone), and put the
+/exec link in jawebha/config.js. Without it the game runs in one browser only (test mode).
