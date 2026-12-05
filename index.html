@@ -97,6 +97,9 @@
   }
   .lines.flow .mlabel { position: static; writing-mode: horizontal-tb; transform: none; display: inline-block; font-size: 11px; margin-inline-end: .4em; }
   .w { cursor: pointer; border-radius: 6px; padding: 0 .04em; }
+  .w.marked { background: rgba(58, 123, 213, .2); box-shadow: inset 0 -2px 0 #3a7bd5; }
+  .page { position: relative; }
+  .page.bookmarked::after { content: ""; position: absolute; top: -1px; left: 22px; width: 15px; height: 24px; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
   .w:active, .w.sel { background: var(--hl); }
   .end, .rub, .sajda { color: var(--accent); cursor: pointer; }
   .w.reading { background: var(--reading); }
@@ -231,6 +234,16 @@
   .ehist { margin-top: 10px; font-size: 13px; }
   .ehist summary { cursor: pointer; color: var(--accent); }
   .efield { margin-top: 10px; }
+  .marknote { margin: 6px 0 2px; }
+  .marknote input { width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 10px; border: 1px solid #3a7bd5; background: var(--paper); color: inherit; font-size: 15px; }
+  #wMark.on { background: rgba(58, 123, 213, .18); border-color: #3a7bd5; }
+  .bm-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .bm-item .bm-main { flex: 1; min-width: 0; cursor: pointer; }
+  .bm-item .bm-word { font-family: "Amiri Quran", serif; font-size: 22px; line-height: 1.7; }
+  .bm-item .bm-sub { color: var(--muted); font-size: 13px; }
+  .bm-item .bm-note { font-size: 14px; margin-top: 2px; overflow-wrap: anywhere; }
+  .bm-item .bm-x { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); color: inherit; cursor: pointer; }
+  .bm-empty { color: var(--muted); font-size: 14px; padding: 6px 0; }
   label.field { display: block; font-size: 13px; color: var(--muted); margin-top: 8px; }
   label.field input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: inherit; font-size: 15px; }
   .efield .eh { font-family: "Amiri", serif; font-size: 17px; color: var(--accent); }
@@ -306,6 +319,7 @@
 <header>
   <select id="surahSelect" aria-label="السورة"></select>
   <button id="searchBtn" class="icon-btn" aria-label="بحث">🔍</button>
+  <button id="bmBtn" class="icon-btn" aria-label="المحفوظات">🔖</button>
   <button id="setBtn" class="icon-btn" aria-label="الإعدادات">⚙</button>
   <button id="infoBtn" class="icon-btn" aria-label="المصادر">ⓘ</button>
   <div class="pagebox">
@@ -355,9 +369,13 @@
   <div id="wTools" class="wtools">
     <button id="wEdit" class="chip">✎ تعديل المعجم القريب</button>
     <button id="wVideo" class="chip">🎬 شرح متحرك</button>
+    <button id="wMark" class="chip">🏷 علّم الكلمة</button>
     <button id="wPage" class="chip">📖 فتح المعجم القريب</button>
     <button id="wDoc" class="chip">⬇ المعجم القريب Word</button>
     <button id="wPdf" class="chip">⬇ المعجم القريب PDF</button>
+  </div>
+  <div id="wMarkNote" class="marknote" hidden>
+    <input id="wMarkText" type="text" maxlength="200" placeholder="سؤالي أو ملاحظتي عن هذه الكلمة (اختياري)" aria-label="ملاحظة على الكلمة">
   </div>
   <div id="rootBox" class="sec">
     <div class="root-head">
@@ -381,7 +399,6 @@
   <div class="sec">
     <div id="vRef" class="verse-ref"></div>
     <div id="vAr" class="verse-ar"></div>
-    <div id="vEn" class="verse-en"></div>
     <div class="btnrow">
       <button id="vListen" class="chip solid">▶ استمع من هذه الآية</button>
     </div>
@@ -397,6 +414,9 @@
     </div>
     <div id="vTabBody" class="tabbody"></div>
     <button id="vTabMore" class="more" hidden>عرض النص كاملًا</button>
+  </div>
+  <div class="sec">
+    <div id="vEn" class="verse-en"></div>
   </div>
   <div id="gramBox" class="sec">
     <div class="sec-title">الإعراب</div>
@@ -474,6 +494,24 @@
       <span class="tj-hamzat_wasl">همزة وصل، لام شمسية، حروف لا تُنطق</span>
     </div>
   </div>
+</div>
+
+<!-- Bookmarks: saved pages and marked words -->
+<div id="bmSheet" class="sheet" role="dialog" aria-modal="true" aria-label="المحفوظات">
+  <div class="grab"></div>
+  <div class="sec-title">المحفوظات</div>
+  <div id="bmPages" class="btnrow" style="margin-top:0"></div>
+  <div class="sec">
+    <div class="sec-title">الصفحات المحفوظة <small id="bmCount"></small></div>
+    <div id="bmList"></div>
+  </div>
+  <div class="sec">
+    <div class="sec-title">الكلمات المعلّمة <small id="mwCount"></small></div>
+    <div class="edit-note">كلمات تريد أن تسأل عنها: علّم أي كلمة من زر «🏷 علّم الكلمة» بعد الضغط عليها، وتظهر ملوّنة في المصحف.</div>
+    <div id="mwList"></div>
+    <div class="btnrow"><button id="mwCopy" class="chip">📋 نسخ قائمة الكلمات</button><span id="mwCopied" class="edit-note"></span></div>
+  </div>
+  <div class="edit-note" style="margin-top:12px">المحفوظات محفوظة على هذا الجهاز في هذا المتصفح.</div>
 </div>
 
 <!-- Sources -->
@@ -819,7 +857,7 @@
       } else render(panel, p, lays[i]);
     });
     if (!opts.noScroll) window.scrollTo(0, 0);
-    flashVerse(); player.refresh();
+    flashVerse(); player.refresh(); applyMarks();
     const after = pages[pages.length - 1];
     for (let k = 1; k <= pages.length; k++) if (after + k <= TOTAL) preparePage(after + k).catch(() => {});
   }
@@ -838,8 +876,96 @@
     setTimeout(() => els.forEach(e => e.classList.remove("flash")), 3500);
   }
 
+  // ---------- bookmarks: saved pages and marked words (kept on this device) ----------
+  const BM_KEY = "quran:bookmarks";
+  function loadBM() {
+    try { const v = JSON.parse(localStorage.getItem(BM_KEY) || "null"); if (v && Array.isArray(v.pages) && Array.isArray(v.words)) return v; } catch {}
+    return { pages: [], words: [] };
+  }
+  function storeBM(v) { try { localStorage.setItem(BM_KEY, JSON.stringify(v)); } catch (e) { alert("تعذّر الحفظ في هذا المتصفح: " + e.message); } }
+  const wordId = (key, ci) => key + "/" + ci;
+  const markedWord = (key, ci) => loadBM().words.find(x => x.id === wordId(key, ci));
+  function togglePage(p) {
+    const v = loadBM(), i = v.pages.findIndex(x => x.p === p);
+    if (i >= 0) v.pages.splice(i, 1); else v.pages.unshift({ p, t: Date.now() });
+    storeBM(v); refreshBM();
+  }
+  function toggleWord(key, ci) {
+    const v = loadBM(), id = wordId(key, ci), i = v.words.findIndex(x => x.id === id), d = data();
+    if (i >= 0) v.words.splice(i, 1);
+    else {
+      const f = d.Q[key][1][ci];
+      v.words.unshift({ id, key, ci, word: d.Q[key][0].split("|")[ci], root: f ? d.R[d.L[d.F[f - 1][1] - 1][1] - 1][0] : "", note: "", t: Date.now() });
+    }
+    storeBM(v); refreshBM();
+  }
+  function applyMarks() {                 // colour the marked words and put a ribbon on saved pages that are on screen
+    const v = loadBM(), ids = new Set(v.words.map(x => x.id)), pages = new Set(v.pages.map(x => x.p));
+    for (const sp of main.querySelectorAll(".w")) if (sp._item) sp.classList.toggle("marked", ids.has(wordId(sp._item.key, sp._item.ci)));
+    for (const pg of main.querySelectorAll(".page")) pg.classList.toggle("bookmarked", pages.has(+pg.dataset.page));
+  }
+  function setMarkButton() {
+    const m = panelCtx && panelCtx.ci >= 0 ? markedWord(panelCtx.key, panelCtx.ci) : null;
+    $("wMark").textContent = m ? "✓ كلمة معلّمة · إزالة" : "🏷 علّم الكلمة";
+    $("wMark").classList.toggle("on", !!m);
+    $("wMarkNote").hidden = !m;
+    if (m && document.activeElement !== $("wMarkText")) $("wMarkText").value = m.note || "";
+  }
+  function refreshBM() { applyMarks(); if (panelCtx && panelCtx.ci >= 0) setMarkButton(); if ($("bmSheet").classList.contains("open")) renderBM(); }
+  const surahOfPage = p => { const k = Object.keys(data().Q).find(k => data().Q[k][2] === p); return k ? chapterName(+k.split(":")[0]) : ""; };
+  function renderBM() {
+    const v = loadBM(), shown = [...main.querySelectorAll(".page")].map(x => +x.dataset.page);
+    const top = $("bmPages"); top.textContent = "";
+    for (const p of shown) {
+      const on = v.pages.some(x => x.p === p);
+      const b = el("button", "chip" + (on ? " on" : ""), on ? `✓ صفحة ${toAr(p)} محفوظة · إزالة` : `🔖 حفظ صفحة ${toAr(p)}`);
+      b.onclick = () => togglePage(p); top.appendChild(b);
+    }
+    $("bmCount").textContent = v.pages.length ? `(${toAr(v.pages.length)})` : "";
+    const bl = $("bmList"); bl.textContent = "";
+    if (!v.pages.length) bl.appendChild(el("div", "bm-empty", "لا توجد صفحات محفوظة بعد."));
+    for (const x of [...v.pages].sort((a, b) => a.p - b.p)) {
+      const it = el("div", "bm-item"), main_ = el("div", "bm-main");
+      main_.append(el("div", "", `صفحة ${toAr(x.p)} · سورة ${surahOfPage(x.p)}`), el("div", "bm-sub", "حُفظت " + showDate(x.t)));
+      main_.onclick = () => goTo(x.p);
+      const del = el("button", "bm-x", "✕"); del.setAttribute("aria-label", "إزالة"); del.onclick = () => togglePage(x.p);
+      it.append(main_, del); bl.appendChild(it);
+    }
+    $("mwCount").textContent = v.words.length ? `(${toAr(v.words.length)})` : "";
+    const wl = $("mwList"); wl.textContent = "";
+    if (!v.words.length) wl.appendChild(el("div", "bm-empty", "لا توجد كلمات معلّمة بعد."));
+    for (const x of v.words) {
+      const [s, a] = x.key.split(":"), it = el("div", "bm-item"), main_ = el("div", "bm-main");
+      main_.append(el("div", "bm-word", x.word), el("div", "bm-sub", `سورة ${chapterName(+s)} · الآية ${toAr(a)} · صفحة ${toAr(pageOfKey(x.key))}${x.root ? " · الجذر " + [...x.root].join(" ") : ""}`));
+      if (x.note) main_.appendChild(el("div", "bm-note", "❓ " + x.note));
+      main_.onclick = async () => { await goTo(pageOfKey(x.key)); openWordAt(x.key, x.ci); };
+      const del = el("button", "bm-x", "✕"); del.setAttribute("aria-label", "إزالة"); del.onclick = () => toggleWord(x.key, x.ci);
+      it.append(main_, del); wl.appendChild(it);
+    }
+    $("mwCopy").hidden = !v.words.length; $("mwCopied").textContent = "";
+  }
+  $("bmBtn").onclick = () => { renderBM(); openSheet("bmSheet"); };
+  $("wMark").onclick = () => { if (panelCtx && panelCtx.ci >= 0) { toggleWord(panelCtx.key, panelCtx.ci); if (markedWord(panelCtx.key, panelCtx.ci)) $("wMarkText").focus({ preventScroll: true }); } };
+  let noteTimer = null;
+  $("wMarkText").addEventListener("input", () => {
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => {
+      const v = loadBM(), w = panelCtx && v.words.find(x => x.id === wordId(panelCtx.key, panelCtx.ci));
+      if (w) { w.note = $("wMarkText").value.trim(); storeBM(v); }
+    }, 300);
+  });
+  $("mwCopy").onclick = () => {
+    const v = loadBM();
+    const text = "كلمات أريد أن أسأل عنها:\n" + v.words.map((x, i) => {
+      const [s, a] = x.key.split(":");
+      return `${toAr(i + 1)}. ${x.word} — سورة ${chapterName(+s)} ${toAr(a)}${x.root ? " (الجذر " + [...x.root].join(" ") + ")" : ""}${x.note ? ": " + x.note : ""}`;
+    }).join("\n");
+    const done = ok => { $("mwCopied").textContent = ok ? "تم النسخ: الصقها في رسالة" : "تعذّر النسخ في هذا المتصفح"; };
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => done(true), () => done(false));
+  };
+
   // ---------- sheets ----------
-  const SHEETS = ["sheet", "infoSheet", "searchSheet", "setSheet"];
+  const SHEETS = ["sheet", "infoSheet", "searchSheet", "setSheet", "bmSheet"];
   let selected = null;
   function openSheet(id) { SHEETS.forEach(s => $(s).classList.toggle("open", s === id)); $("backdrop").classList.add("open"); }
   function closeSheets() {
@@ -892,6 +1018,7 @@
     $("wAr").textContent = isWord ? words[ci] : "۝" + toAr(a);
     panelCtx = { key, ci: isWord ? ci : -1, word: isWord ? words[ci] : "" };
     $("wNav").hidden = !isWord; if (isWord) setWordNav(key, ci);
+    if (isWord) setMarkButton(); else $("wMarkNote").hidden = true;
     $("wTools").hidden = !isWord; $("wEdit").hidden = $("wVideo").hidden = $("wDoc").hidden = $("wPdf").hidden = !canEdit();   // editing and downloads: editors only
     $("wTr").textContent = isWord ? "…" : ""; $("wEn").textContent = "";
     $("wPlay").disabled = true;
