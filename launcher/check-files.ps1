@@ -4,7 +4,7 @@ $need = @("index.html", "sw.js", "manifest.webmanifest", "icons\icon-192.png",
           "data\morph.js", "data\tajweed.js", "data\en.js", "data\asbab.js", "data\mutashabihat.js",
           "data\timing\alafasy.js", "data\timing\husary.js", "data\timing\minshawi.js")
 $missing = @($need | Where-Object { -not (Test-Path (Join-Path $Root $_)) })
-foreach ($dir in @("data\layout", "data\tafsir\muyassar", "data\tafsir\saadi", "data\tafsir\ibnkathir", "data\tafsir\irab")) {
+foreach ($dir in @("data\layout", "data\tafsir\muyassar", "data\tafsir\nasafi", "data\tafsir\ibnkathir", "data\tafsir\irab")) {
   $p = Join-Path $Root $dir
   $n = if (Test-Path $p) { (Get-ChildItem $p -Filter *.js).Count } else { 0 }
   $expected = if ($dir -eq "data\layout") { 604 } else { 114 }

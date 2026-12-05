@@ -61,7 +61,7 @@ QURAN READER - DATA SOURCES
 
 9. Tafsir and i'rab - data/tafsir/ (loaded per surah, works offline)
    - التفسير الميسر (King Fahd Complex)
-   - تفسير السعدي (تيسير الكريم الرحمن)
+   - تفسير النسفي (مدارك التنزيل وحقائق التأويل) - أبو البركات النسفي (ت ٧١٠ هـ)
    - تفسير ابن كثير
    - الإعراب الميسر (word-by-word i'rab; also used for the tapped word's i'rab)
    Text from the Quranic Universal Library by Tarteel (https://qul.tarteel.ai),
