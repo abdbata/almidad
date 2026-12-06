@@ -63,6 +63,7 @@ QURAN READER - DATA SOURCES
    - التفسير الميسر (King Fahd Complex)
    - تفسير النسفي (مدارك التنزيل وحقائق التأويل) - أبو البركات النسفي (ت ٧١٠ هـ)
    - تفسير ابن كثير
+   - التحرير والتنوير - محمد الطاهر ابن عاشور (ت ١٣٩٣ هـ)؛ مقسّم إلى أجزاء صغيرة لكل سورة
    - الإعراب الميسر (word-by-word i'rab; also used for the tapped word's i'rab)
    Text from the Quranic Universal Library by Tarteel (https://qul.tarteel.ai),
    via https://github.com/spa5k/tafsir_api

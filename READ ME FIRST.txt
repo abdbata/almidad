@@ -35,7 +35,7 @@ WHAT'S IN THE APP
   Tap a word:
   - its إعراب (from الإعراب الميسر) and grammar (التحليل الصرفي)
   - the ayah, with "▶ استمع من هذه الآية"
-  - tabs: التفسير الميسر / النسفي / ابن كثير / إعراب الآية /
+  - tabs: التفسير الميسر / النسفي / ابن كثير / التحرير والتنوير / إعراب الآية /
     أسباب النزول / المتشابهات (the last two only when the ayah has them)
   - the root, its meaning (المعجم القريب, then al-Raghib) and English meaning, and every place it occurs
     (arranged like المعجم المفهرس) - tap any line to jump there

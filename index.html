@@ -408,6 +408,7 @@
       <button class="chip on" data-tab="muyassar">التفسير الميسر</button>
       <button class="chip" data-tab="nasafi">النسفي</button>
       <button class="chip" data-tab="ibnkathir">ابن كثير</button>
+      <button class="chip" data-tab="tanwir">التحرير والتنوير</button>
       <button class="chip" data-tab="irab">إعراب الآية</button>
       <button class="chip" data-tab="asbab" id="tabAsbab">أسباب النزول</button>
       <button class="chip" data-tab="mut" id="tabMut">المتشابهات</button>
@@ -522,7 +523,7 @@
     <h3>Quran page layout, word meanings, transliteration, word audio, verse translation</h3>
     <p>Quran.com API (Quran Foundation): <a href="https://api.qurancdn.com/api/qdc" target="_blank" rel="noopener">api.qurancdn.com</a>, backup <a href="https://api.quran.com/api/v4" target="_blank" rel="noopener">api.quran.com</a>; word audio <a href="https://audio.qurancdn.com/" target="_blank" rel="noopener">audio.qurancdn.com</a>. Translation: Saheeh International.</p>
     <h3>Tafsir and إعراب</h3>
-    <p>التفسير الميسر (مجمع الملك فهد) · تفسير النسفي «مدارك التنزيل وحقائق التأويل» · تفسير ابن كثير · «الإعراب الميسر». Text from the Quranic Universal Library by Tarteel (<a href="https://qul.tarteel.ai/resources/tafsir" target="_blank" rel="noopener">qul.tarteel.ai</a>), via <a href="https://github.com/spa5k/tafsir_api" target="_blank" rel="noopener">github.com/spa5k/tafsir_api</a>.</p>
+    <p>التفسير الميسر (مجمع الملك فهد) · تفسير النسفي «مدارك التنزيل وحقائق التأويل» · تفسير ابن كثير · «التحرير والتنوير» لابن عاشور · «الإعراب الميسر». Text from the Quranic Universal Library by Tarteel (<a href="https://qul.tarteel.ai/resources/tafsir" target="_blank" rel="noopener">qul.tarteel.ai</a>), via <a href="https://github.com/spa5k/tafsir_api" target="_blank" rel="noopener">github.com/spa5k/tafsir_api</a>.</p>
     <h3>Asbab al-nuzul</h3>
     <p>أسباب نزول القرآن — الواحدي (ت ٤٦٨هـ), edition of Kamal Basyuni Zaghlul, OpenITI <a href="https://github.com/OpenITI/0475AH/tree/master/data/0468IbnAhmadWahidiNaysaburi/0468IbnAhmadWahidiNaysaburi.AsbabNuzul" target="_blank" rel="noopener">0468IbnAhmadWahidiNaysaburi.AsbabNuzul</a> (Shamela0011456). Linked to 513 ayahs.</p>
     <h3>Similar verses (المتشابهات)</h3>
@@ -1185,7 +1186,15 @@
     $("tabAsbab").textContent = `أسباب النزول (${toAr(na)})`; $("tabMut").textContent = `المتشابهات (${toAr(nm)})`;
     if ((panelTab === "asbab" && !na) || (panelTab === "mut" && !nm)) showTab("muyassar");
   }
-  const TAFSIR_NAME = { muyassar: "التفسير الميسر", nasafi: "تفسير النسفي (مدارك التنزيل وحقائق التأويل)", ibnkathir: "تفسير ابن كثير", irab: "الإعراب الميسر" };
+  // Big tafsirs are split into parts of a surah (data/tafsir/<tab>/<surah>-<part>.js); index.js says which verses each part holds
+  const TAFSIR_PARTS = { tanwir: true };
+  async function tafsirGroups(tab, s, a) {
+    if (!TAFSIR_PARTS[tab]) return loadData(`data/tafsir/${tab}/${s}.js`, `t/${tab}/${s}`);
+    const idx = await loadData(`data/tafsir/${tab}/index.js`, `t/${tab}/index`);
+    const parts = idx[s] || [[1, 999]], k = Math.max(0, parts.findIndex(p => p[0] <= a && a <= p[1])) + 1;
+    return loadData(`data/tafsir/${tab}/${s}-${k}.js`, `t/${tab}/${s}-${k}`);
+  }
+  const TAFSIR_NAME = { muyassar: "التفسير الميسر", nasafi: "تفسير النسفي (مدارك التنزيل وحقائق التأويل)", ibnkathir: "تفسير ابن كثير", tanwir: "التحرير والتنوير — محمد الطاهر ابن عاشور", irab: "الإعراب الميسر" };
   async function showTab(tab) {
     panelTab = tab;
     for (const b of $("vTabs").children) b.classList.toggle("on", b.dataset.tab === tab);
@@ -1194,7 +1203,7 @@
     body.textContent = "…"; body.classList.remove("clamp"); more.hidden = true;
     try {
       if (TAFSIR_NAME[tab]) {
-        const groups = await loadData(`data/tafsir/${tab}/${s}.js`, `t/${tab}/${s}`);
+        const groups = await tafsirGroups(tab, s, a);
         if (panelVerse !== v || panelTab !== tab) return;
         const g = groups.find(x => x[0] <= a && a <= x[1]);
         body.textContent = "";
