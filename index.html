@@ -1903,7 +1903,7 @@ h2 { font-size: 19pt; color: #fff; background: #0d5c46; padding: 2px 14px; borde
 @media print { .tools, .eb, .ctl, .ref { display: none !important; } body { padding: 0; max-width: none; } h2 { break-after: avoid; background: none; color: #0d5c46; border-bottom: 2px solid #0d5c46; } .ent { break-inside: avoid; } .ent.here { background: none; } }
 </style></head><body>`;
     const letters = X.order.filter(x => x.letter).map(x => x.letter);
-    if (!forWord) h += `<div class="tools"><div class="row">${canEdit() ? `<button class="main" id="tPrint">⬇ PDF / طباعة</button><button id="tWord">⬇ Word</button>` : ""}<input id="tFind" type="search" placeholder="ابحث عن جذر أو كلمة…"></div>
+    if (!forWord) h += `<div class="tools"><div class="row">${canEdit() ? `<button class="main" id="tPrint">⬇ PDF / طباعة</button><button id="tWord">⬇ Word</button>` : ""}<button id="tStats">📊 تحليل الجذور</button><input id="tFind" type="search" placeholder="ابحث عن جذر أو كلمة…"></div>
 <div class="letters">${letters.map((l, k) => `<a href="#L${k}">${esc(l)}</a>`).join("")}</div>
 ${canEdit() ? `<div class="hint">اضغط ✎ بجانب أي مادة لتعديلها ثم «حفظ». للحفظ PDF اختر «حفظ بتنسيق PDF» في نافذة الطباعة.</div>` : ""}${syncOn() ? `<div class="hint" id="tSync">${esc(bookSyncLine())}</div>` : ""}</div>`;
     h += `<h1>${QARIB_TITLE}</h1><div class="author">جمع وإعداد: ${QARIB_AUTHOR}</div><div class="meta">تاريخ هذا الملف: ${showDate(Date.now())} · آخر تعديل: <span id="tLast">${t ? showDate(t) : "النص الأصلي (بدون تعديل)"}</span>${nEdited ? ` · المواد المعدّلة: <span id="tN">${toAr(nEdited)}</span>` : ""}${data().QBV ? ` · النسخة المدمجة في التطبيق: ${esc(data().QBV)}` : ""}</div>`;
@@ -1964,6 +1964,7 @@ ${canEdit() ? `<div class="hint">اضغط ✎ بجانب أي مادة لتعد�
     const norm = x => x.replace(/[ً-ٰٟـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
     if ($$("tPrint")) $$("tPrint").onclick = () => win.print();           // only editors get these buttons
     if ($$("tWord")) $$("tWord").onclick = () => downloadBook(doc);
+    if ($$("tStats")) $$("tStats").onclick = () => openAnalysis(win);
     $$("tFind").oninput = e => {
       const q = norm(e.target.value.trim());
       let cur = null, any = false;
@@ -2026,6 +2027,75 @@ ${canEdit() ? `<div class="hint">اضغط ✎ بجانب أي مادة لتعد�
       let done = false; const go = () => { if (!done) { done = true; setTimeout(() => win.print(), 300); } };
       if (doc.fonts) doc.fonts.ready.then(go); setTimeout(go, 2000);
     }
+  }
+  // ---- analysis of the book: how many roots, and for each root how many Quran words and which
+  function analysisData() {
+    const d = data(), RI = rootIndex(), seen = new Set(), rows = [];
+    for (const e of bookEntries()) for (const no of e.roots) {
+      if (seen.has(no)) continue; seen.add(no);
+      const occ = RI.get(no) || [], forms = new Map();
+      for (const [key, ci] of occ) { const w = d.Q[key][0].split("|")[ci]; forms.set(w, (forms.get(w) || 0) + 1); }
+      rows.push({ no, head: e.head, root: d.R[no - 1][0], n: occ.length, forms: [...forms].sort((a, b) => b[1] - a[1]) });
+    }
+    const missing = [...RI.keys()].filter(no => !seen.has(no)).map(no => ({ root: d.R[no - 1][0], n: RI.get(no).length })).sort((a, b) => b.n - a.n);
+    let quranWords = 0; for (const l of RI.values()) quranWords += l.length;
+    return { rows, missing, entries: qbIndex().order.filter(x => !x.letter).length, quranRoots: RI.size, quranWords };
+  }
+  function analysisHtml() {
+    const A = analysisData(), sum = A.rows.reduce((t, r) => t + r.n, 0), formsN = A.rows.reduce((t, r) => t + r.forms.length, 0);
+    const top = A.rows.slice().sort((a, b) => b.n - a.n).slice(0, 10);
+    const stat = (n, l) => `<div class="st"><b>${toAr(n)}</b><span>${l}</span></div>`;
+    let h = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحليل جذور المعجم القريب - ${stampOf(Date.now())}</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+@page { size: A4; margin: 12mm; }
+body { direction: rtl; font-family: "Amiri", "Traditional Arabic", serif; font-size: 14pt; line-height: 1.6; color: #1b1b1b; background: #fff; margin: 0 auto; max-width: 980px; padding: 0 14px 60px; }
+h1 { font-size: 22pt; color: #0d5c46; text-align: center; margin: 16px 0 2px; }
+h2 { font-size: 16pt; color: #0d5c46; border-bottom: 2px solid #0d5c46; margin: 22px 0 8px; }
+.author, .meta { text-align: center; color: #555; font-size: 12pt; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 14px 0; }
+.st { border: 1px solid #cfe3db; border-radius: 10px; padding: 8px; text-align: center; background: #f3f8f6; }
+.st b { display: block; font-size: 20pt; color: #0d5c46; } .st span { font-size: 11.5pt; color: #444; }
+table { width: 100%; border-collapse: collapse; font-size: 13pt; }
+th, td { border: 1px solid #ddd; padding: 4px 6px; vertical-align: top; text-align: right; }
+th { background: #0d5c46; color: #fff; font-family: system-ui, sans-serif; font-size: 11pt; position: sticky; top: 52px; }
+td.n { text-align: center; white-space: nowrap; font-weight: bold; color: #0d5c46; } td.r { white-space: nowrap; font-weight: bold; }
+.f { display: inline-block; margin: 0 0 0 12px; white-space: nowrap; unicode-bidi: isolate; } .f i { font-style: normal; color: #a0522d; font-size: 10.5pt; }
+.tools { position: sticky; top: 0; background: #fff; padding: 8px 0; border-bottom: 1px solid #ddd; z-index: 2; display: flex; gap: 8px; flex-wrap: wrap; font-family: system-ui, sans-serif; }
+.tools button { padding: 8px 14px; border-radius: 999px; border: 1px solid #0d5c46; background: #0d5c46; color: #fff; font-size: 14px; cursor: pointer; }
+.tools select, .tools input { padding: 7px 10px; border-radius: 999px; border: 1px solid #ccc; font-size: 14px; } .tools input { flex: 1; min-width: 130px; }
+.hint { font-size: 12px; color: #777; font-family: system-ui, sans-serif; }
+.miss { font-size: 12.5pt; } .miss span { display: inline-block; margin: 0 0 0 12px; white-space: nowrap; }
+@media print { .tools, .hint { display: none !important; } body { max-width: none; padding: 0; } th { position: static; -webkit-print-color-adjust: exact; print-color-adjust: exact; } thead { display: table-header-group; } tr { break-inside: avoid; } }
+</style></head><body>
+<div class="tools">${canEdit() ? `<button id="aPrint">⬇ PDF / طباعة</button>` : ""}<select id="aSort"><option value="book">ترتيب المعجم</option><option value="most">الأكثر ورودًا</option><option value="least">الأقل ورودًا</option></select><input id="aFind" type="search" placeholder="ابحث عن جذر أو كلمة…"></div>
+${canEdit() ? `<div class="hint">للحفظ PDF اضغط «⬇ PDF / طباعة» ثم اختر «حفظ بتنسيق PDF».</div>` : ""}
+<h1>تحليل جذور «${QARIB_TITLE}»</h1><div class="author">جمع وإعداد: ${QARIB_AUTHOR}</div><div class="meta">تاريخ التحليل: ${showDate(Date.now())}</div>
+<div class="stats">${stat(A.entries, "مادة في المعجم")}${stat(A.rows.length, "جذرًا قرآنيًا في المعجم")}${stat(sum, "كلمة في القرآن تحت هذه الجذور")}${stat(formsN, "صيغة مختلفة للكلمات")}${stat(A.quranRoots, "جذرًا في القرآن كله")}${stat(A.missing.length, "جذرًا قرآنيًا ليس في المعجم")}</div>
+<h2>أكثر الجذور ورودًا</h2><div class="miss">${top.map(r => `<span><b>${esc(rootLabel(r.root))}</b> (${toAr(r.n)})</span>`).join("")}</div>
+<h2>الجذور وكلماتها في القرآن</h2>
+<table><thead><tr><th>#</th><th>الجذر</th><th>المادة في المعجم</th><th>عدد الكلمات</th><th>الكلمات في القرآن (وبين القوسين عدد مرات الصيغة)</th></tr></thead><tbody id="aBody">`;
+    A.rows.forEach((r, i) => {
+      h += `<tr data-i="${i}" data-n="${r.n}"><td class="n">${toAr(i + 1)}</td><td class="r">${esc(rootLabel(r.root))}</td><td>${esc(r.head)}</td><td class="n">${toAr(r.n)}</td><td>${r.forms.map(([w, c]) => `<span class="f">${esc(w)}${c > 1 ? ` <i>(${toAr(c)})</i>` : ""}</span>`).join(" ") || "—"}</td></tr>`;
+    });
+    h += `</tbody></table>`;
+    if (A.missing.length) h += `<h2>جذور في القرآن ليست في المعجم (${toAr(A.missing.length)})</h2><div class="miss">${A.missing.map(m => `<span>${esc([...m.root].join(" "))} (${toAr(m.n)})</span>`).join("")}</div>`;
+    return h + `</body></html>`;
+  }
+  function openAnalysis(from) {
+    const win = (from || window).open("", "_blank");
+    if (!win) { (from || window).alert("اسمح بالنوافذ المنبثقة لفتح التحليل."); return; }
+    win.document.open(); win.document.write(analysisHtml()); win.document.close();
+    const doc = win.document, $$ = id => doc.getElementById(id), body = $$("aBody");
+    const norm = x => x.replace(/[ً-ٰٟـۡ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s/g, "");
+    if ($$("aPrint")) $$("aPrint").onclick = () => win.print();
+    $$("aSort").onchange = e => {
+      const rows = [...body.rows], m = e.target.value;
+      rows.sort((a, b) => m === "book" ? a.dataset.i - b.dataset.i : (m === "most" ? b.dataset.n - a.dataset.n : a.dataset.n - b.dataset.n) || a.dataset.i - b.dataset.i);
+      rows.forEach((r, k) => { r.cells[0].textContent = toAr(k + 1); body.appendChild(r); });
+    };
+    $$("aFind").oninput = e => { const q = norm(e.target.value); for (const r of body.rows) r.hidden = !!q && !norm(r.textContent).includes(q); };
   }
   async function openBook(print, focusRoot) {
     if (print && !canEdit()) print = false;            // printing / PDF: editors only
