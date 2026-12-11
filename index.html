@@ -168,6 +168,7 @@
   .play:disabled { opacity: .35; }
   .gram-irab { font-family: "Amiri", serif; font-size: 18px; line-height: 1.9; }
   .gram-irab b { color: var(--accent); font-weight: 400; font-family: "Amiri Quran", serif; }
+  .root-rename { margin-inline-start: auto; font: inherit; font-size: 13px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line, #ccc); background: transparent; color: inherit; cursor: pointer; }
   .morph { list-style: none; margin: 6px 0 0; padding: 0; }
   .morph li { display: flex; gap: 10px; align-items: baseline; padding: 3px 0; font-size: 15px; }
   .morph .seg { font-family: "Amiri Quran", serif; font-size: 20px; color: var(--accent); min-width: 2.2em; }
@@ -382,6 +383,7 @@
       <span class="root-label">الجذر</span>
       <span id="rAr" class="root-ar"></span>
       <span id="rCount" class="root-count"></span>
+      <button id="rRename" class="root-rename" hidden title="تعديل اسم الجذر كما يظهر (لا يغيّر ربط كلمات القرآن به)">✎ اسم الجذر</button>
     </div>
     <div id="editBox" class="editbox" hidden>
       <div class="edit-note">عدّل نص «المعجم القريب لكلمات ومصطلحات القرآن الكريم» ثم اضغط «حفظ». يُحفظ التعديل على هذا الجهاز ويظهر هنا وفي صفحة المعجم وملفات Word وPDF. (المفردات ومختار الصحاح والإنجليزية لا تُعدَّل.)</div>
@@ -937,7 +939,7 @@
     if (!v.words.length) wl.appendChild(el("div", "bm-empty", "لا توجد كلمات معلّمة بعد."));
     for (const x of v.words) {
       const [s, a] = x.key.split(":"), it = el("div", "bm-item"), main_ = el("div", "bm-main");
-      main_.append(el("div", "bm-word", x.word), el("div", "bm-sub", `سورة ${chapterName(+s)} · الآية ${toAr(a)} · صفحة ${toAr(pageOfKey(x.key))}${x.root ? " · الجذر " + [...x.root].join(" ") : ""}`));
+      main_.append(el("div", "bm-word", x.word), el("div", "bm-sub", `سورة ${chapterName(+s)} · الآية ${toAr(a)} · صفحة ${toAr(pageOfKey(x.key))}${x.root ? " · الجذر " + rootLabel(x.root) : ""}`));
       if (x.note) main_.appendChild(el("div", "bm-note", "❓ " + x.note));
       main_.onclick = async () => { await goTo(pageOfKey(x.key)); openWordAt(x.key, x.ci); };
       const del = el("button", "bm-x", "✕"); del.setAttribute("aria-label", "إزالة"); del.onclick = () => toggleWord(x.key, x.ci);
@@ -959,7 +961,7 @@
     const v = loadBM();
     const text = "كلمات أريد أن أسأل عنها:\n" + v.words.map((x, i) => {
       const [s, a] = x.key.split(":");
-      return `${toAr(i + 1)}. ${x.word} — سورة ${chapterName(+s)} ${toAr(a)}${x.root ? " (الجذر " + [...x.root].join(" ") + ")" : ""}${x.note ? ": " + x.note : ""}`;
+      return `${toAr(i + 1)}. ${x.word} — سورة ${chapterName(+s)} ${toAr(a)}${x.root ? " (الجذر " + rootLabel(x.root) + ")" : ""}${x.note ? ": " + x.note : ""}`;
     }).join("\n");
     const done = ok => { $("mwCopied").textContent = ok ? "تم النسخ: الصقها في رسالة" : "تعذّر النسخ في هذا المتصفح"; };
     (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => done(true), () => done(false));
@@ -1450,6 +1452,21 @@
     return { root: r[0], count: r[2], src: r[4], ar: r[3] || "", en: r[1] || "", entries,
              qb: entries.map(x => x.text).filter(Boolean).join("\n"), edited: edited.length > 0, t: edited.length ? Math.max(...edited.map(x => x.t)) : null };
   }
+  // the root's name as shown: an editor may rename it (e.g. «دلو / دلي»); stored as entry "@<root>", synced like book entries.
+  // Only the label changes: which Quran words belong to the root stays as it is.
+  function rootLabel(root) {
+    if (!root) return "";
+    let t = ""; try { t = (entryState("@" + root).text || "").trim(); } catch {}
+    return t || [...root].join(" ");
+  }
+  function renameRoot(root) {
+    if (!root || !canEdit()) return;
+    const cur = (entryState("@" + root).text || "").trim();
+    const v = prompt(`اسم الجذر «${[...root].join(" ")}» كما يظهر في الموقع (مثل: دلو / دلي).\nلا يتغيّر ربط كلمات القرآن بهذا الجذر.\nاتركه فارغًا للرجوع إلى الاسم الأصلي.`, cur || root);
+    if (v == null) return;
+    const val = v.trim() === root ? "" : v.trim();
+    if (saveEntry("@" + root, val, { root })) refreshPanelRoot();
+  }
   const pad2 = n => String(n).padStart(2, "0");
   const stampOf = t => { const x = new Date(t); return `${x.getFullYear()}-${pad2(x.getMonth() + 1)}-${pad2(x.getDate())} ${pad2(x.getHours())}-${pad2(x.getMinutes())}`; };
   const showDate = t => { const x = new Date(t); return toAr(`${x.getFullYear()}/${pad2(x.getMonth() + 1)}/${pad2(x.getDate())} ${pad2(x.getHours())}:${pad2(x.getMinutes())}`); };
@@ -1459,7 +1476,7 @@
     box.hidden = false;
     for (const id of ["rCount", "rQarib", "rQaribSrc", "rArMeaning", "rArSrc", "rEn", "concord"]) $(id).textContent = "";
     $("rArMeaning").classList.remove("open"); $("rQarib").classList.remove("open");
-    $("editBox").hidden = true; $("rEdited").hidden = true; panelRootNo = null;
+    $("editBox").hidden = true; $("rEdited").hidden = true; $("rRename").hidden = true; panelRootNo = null;
     const d = data(); const f = ci >= 0 ? d.Q[v.verse_key][1][ci] : undefined;
     $("concordWrap").hidden = !f;
     if (!f) { $("rAr").textContent = "—"; $("rEn").textContent = f === 0 ? "No root: this is a particle or pronoun (حرف أو ضمير)." : "Root not available for this word."; return; }
@@ -1471,9 +1488,10 @@
       $("rEdited").hidden = false;
       $("rEdited").textContent = `✎ نص معدّل · آخر تعديل: ${showDate(M.t)}${syncOn() ? (pend ? " · ⏳ لم يُرفع بعد" : " · ☁ في النسخة المشتركة") : ""}`;
     }
-    $("rAr").textContent = [...root].join(" ");
+    $("rAr").textContent = rootLabel(root);
+    $("rRename").hidden = !canEdit(); $("rRename").onclick = () => renameRoot(root);
     for (const [k2, i2, f2] of d.X || []) if (k2 === v.verse_key && i2 === ci) {   // a second root in the same word (20:94)
-      $("rAr").textContent += "  +  " + [...d.R[d.L[d.F[f2 - 1][1] - 1][1] - 1][0]].join(" ");
+      $("rAr").textContent += "  +  " + rootLabel(d.R[d.L[d.F[f2 - 1][1] - 1][1] - 1][0]);
     }
     $("rCount").textContent = `· ${toAr(count)} موضعًا`;
     $("rQarib").textContent = qb || "";
@@ -1578,7 +1596,7 @@
       if (!hits.length) { cnt.textContent = "لا يوجد جذر بهذه الحروف."; return; }
       for (const [r, no] of hits) {
         const box = el("div");
-        box.appendChild(el("div", "root-ar", [...r[0]].join(" ")));
+        box.appendChild(el("div", "root-ar", rootLabel(r[0])));
         const M = meaningsOf(no);
         if (M.edited) box.appendChild(el("div", "edited-mark", `✎ نص معدّل · آخر تعديل: ${showDate(M.t)}`));
         if (M.qb) { box.appendChild(el("div", "root-ar-meaning qarib open", M.qb)); box.appendChild(el("div", "root-src", QARIB_SRC)); }
@@ -1791,7 +1809,7 @@
     if (art.forms) sc.push({ t: 4.5, h: `<div class="wv-k wv-a-rise">من نفس الجذر</div>${art.forms.svg}${art.forms.lines.map((l, k) => `<div class="wv-say wv-a-rise" style="--d:${.6 + k * 1.2}s">${l}</div>`).join("")}` });
     else if (lemmas.size > 1) sc.push({ t: 4.5, h: `<div class="wv-k wv-a-rise">من نفس الجذر في القرآن</div><div class="wv-row">${[...lemmas].sort((x, y) => y[1] - x[1]).slice(0, 6).map(([l, n], k) => `<div class="wv-part wv-a-pop" style="--d:${.3 + k * .35}s"><div class="wv-mid" style="font-size:6cqw">${e(d.L[l - 1][0])}</div><span class="wv-chip">${wvTimes(n)}</span></div>`).join("")}</div>` });
     sc.push({ t: Math.min(8, 3 + words.length * .25), h: `<div class="wv-k wv-a-rise">في الآية</div><div class="wv-ayah">${words.map((w, k) => `<span class="wv-a-rise${k === ci ? " wv-hl wv-a-glow" : ""}" style="--d:${(.25 + k * .2).toFixed(2)}s">${e(w)}</span>`).join(" ")}</div>` });
-    sc.push({ t: 4, h: `<div class="wv-k wv-a-rise">الخلاصة</div>${short ? `<div class="wv-sum wv-a-glow" style="--d:.2s">${e(words[ci])} = ${e(short)}</div>` : ""}${root ? `<div class="wv-say wv-a-rise" style="--d:1s">الجذر «${e([...root].join(" "))}» ورد في القرآن ${wvTimes(occ.length)}</div>` : ""}${M && M.qb ? `<span class="wv-chip wv-a-rise" style="--d:1.6s">المعجم القريب · جمع وإعداد ${QARIB_AUTHOR}</span>` : ""}` });
+    sc.push({ t: 4, h: `<div class="wv-k wv-a-rise">الخلاصة</div>${short ? `<div class="wv-sum wv-a-glow" style="--d:.2s">${e(words[ci])} = ${e(short)}</div>` : ""}${root ? `<div class="wv-say wv-a-rise" style="--d:1s">الجذر «${e(rootLabel(root))}» ورد في القرآن ${wvTimes(occ.length)}</div>` : ""}${M && M.qb ? `<span class="wv-chip wv-a-rise" style="--d:1.6s">المعجم القريب · جمع وإعداد ${QARIB_AUTHOR}</span>` : ""}` });
     return sc;
   }
   const wv = { t: 0, playing: false, last: 0, cur: -1, starts: [], durs: [], total: 0 };
